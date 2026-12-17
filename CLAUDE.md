@@ -73,6 +73,14 @@ Domínio ainda não existe: sem `SITE_URL`, o site sai com `noindex` e `robots.t
 - Bloqueio de segurança do ambiente nunca é contornado: o passo vai para o CI ou
   para o mantenedor.
 
+## Mudança visual (decisão do mantenedor, 17/12/2026, vale sempre)
+- Toda mudança de aparência (layout, cores, tipografia, ícones, página nova ou refeita) passa
+  antes por uma visão geral em SVG, uma por página, num artefato no chat. O mantenedor avalia
+  e ajustamos ali. Só depois da aprovação dele o visual é aplicado no código e publicado.
+- Inspiração em outros sites é só referência (ex.: iLovePDF: ferramentas agrupadas por
+  categoria, cartões com ícone). Melhorar e nunca copiar: sem reproduzir marca, ícones,
+  textos ou layout idêntico de terceiros.
+
 ## Publicação (sem releases)
 - O site é publicado a cada push na `main` com CI verde. Não há GitHub Release, tag,
   aumento de versão nem "confirmo release": o fluxo de release do documento de estrutura
@@ -108,6 +116,8 @@ Domínio ainda não existe: sem `SITE_URL`, o site sai com `noindex` e `robots.t
 - Anúncios pornográficos (17/12/2026): proibidos pelo mantenedor.
 
 ## Contexto atual
+- Redesign visual em andamento: o site atual foi considerado feio pelo mantenedor. Primeiro a
+  visão geral em SVG (artefato) para aprovação; nada de visual novo vai ao ar antes disso.
 - Foco: ferramentas de PDF, nesta ordem: juntar e dividir, comprimir, editar (texto,
   imagem, assinatura, destaque, girar, apagar páginas), imagem para PDF e PDF para JPG.
   Word para PDF só para documentos simples, depois.
