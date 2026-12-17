@@ -77,6 +77,9 @@ Domínio ainda não existe: sem `SITE_URL`, o site sai com `noindex` e `robots.t
 - Toda mudança de aparência (layout, cores, tipografia, ícones, página nova ou refeita) passa
   antes por uma visão geral em SVG, uma por página, num artefato no chat. O mantenedor avalia
   e ajustamos ali. Só depois da aprovação dele o visual é aplicado no código e publicado.
+- Tema (17/12/2026): nunca tela de branco puro (cansa a vista de quem passa o dia na tela).
+  O site segue o claro ou escuro do sistema (`prefers-color-scheme`), com fundos suaves nos dois.
+  O mascote passa a ter versão de corpo inteiro; o modelo escolhido vem do mantenedor.
 - Inspiração em outros sites é só referência (ex.: iLovePDF: ferramentas agrupadas por
   categoria, cartões com ícone). Melhorar e nunca copiar: sem reproduzir marca, ícones,
   textos ou layout idêntico de terceiros.
