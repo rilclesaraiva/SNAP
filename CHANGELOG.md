@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Changed
+- QR Code: fundo branco em todos os formatos (o SVG saía transparente e parecia vazio), JPG como download principal e SVG quadrado, com largura e altura definidas (convertido, saía alongado).
 - Identidade: tagline "O parceiro de quem faz acontecer" e lema "Menos complicação, mais solução" na home, no rodapé e em Sobre.
 
 ### Added

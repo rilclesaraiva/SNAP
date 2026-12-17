@@ -7,7 +7,7 @@ Ferramentas simples de conversão, grátis e sem cadastro, que funcionam no seu 
 - HEIC para JPG e para PNG
 - PNG, JPG e WebP: conversões entre eles
 - Comprimir imagem (JPG, PNG e WebP), com qualidade e tamanho ajustáveis
-- Gerador de QR Code em PNG e SVG
+- Gerador de QR Code em JPG, PNG e SVG, sempre com fundo branco
 - Em breve: ferramentas de PDF (juntar, dividir, comprimir e editar)
 
 ## Privacidade e permissões

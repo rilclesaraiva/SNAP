@@ -25,8 +25,8 @@ export const tools = [
   },
   {
     slug: "gerador-qr-code", kind: "qr",
-    title: "Gerador de QR Code grátis (PNG e SVG)",
-    desc: "Crie QR Codes para links, textos, Wi-Fi e contatos. Baixe em PNG ou SVG, sem cadastro e sem marca d'água.",
+    title: "Gerador de QR Code grátis (JPG, PNG e SVG)",
+    desc: "Crie QR Codes para links, textos, Wi-Fi e contatos. Baixe em JPG, PNG ou SVG, sem cadastro e sem marca d'água.",
     why: "Um QR Code leva a pessoa direto a um link, a um texto ou a uma rede Wi-Fi com uma câmera de celular.",
   },
   ...pairs.map(([s, d, t, a]) => ({
@@ -41,7 +41,7 @@ export const nameOf = (t) =>
   t.kind === "conv" ? `${t.src} para ${t.dst}` : t.kind === "compress" ? "Comprimir imagem" : "Gerador de QR Code";
 
 export const blurb = (t) =>
-  t.kind === "conv" ? `Converta ${t.src} em ${t.dst}` : t.kind === "compress" ? "Reduza o tamanho de fotos" : "Crie QR Codes em PNG ou SVG";
+  t.kind === "conv" ? `Converta ${t.src} em ${t.dst}` : t.kind === "compress" ? "Reduza o tamanho de fotos" : "Crie QR Codes em JPG, PNG ou SVG";
 
 export const toolCards = (list) =>
   `<div class="tools">${list.map((x) => `<a href="/${x.slug}/"><b>${nameOf(x)}</b><span>${blurb(x)}</span></a>`).join("")}</div>`;
