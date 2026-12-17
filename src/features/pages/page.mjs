@@ -1,5 +1,5 @@
 // Páginas institucionais: início, sobre, contato e privacidade.
-import { NAME, CONTACT_EMAIL } from "../../core/config.mjs";
+import { NAME, CONTACT_EMAIL, TAGLINE, SLOGAN } from "../../core/config.mjs";
 import { layout, AD, privBadge } from "../../core/layout.mjs";
 import { tools, toolCards } from "../../data/tools.mjs";
 
@@ -8,14 +8,14 @@ export function render() {
     path: "/",
     title: "Converta em um estalo: ferramentas grátis de imagem e QR Code",
     desc: "Converta HEIC para JPG, comprima imagens e crie QR Codes grátis. Tudo no navegador, sem cadastro e sem enviar arquivos.",
-    body: `<div style="display:flex;gap:16px;align-items:center;margin-top:24px"><img src="/favicon.svg" alt="Castor do ${NAME}" width="72" height="72"><div><h1 style="margin:0">Converta em um estalo</h1><p class="lead" style="margin:6px 0 0">Ferramentas simples, grátis e sem cadastro. Tudo roda no seu navegador.</p></div></div>
+    body: `<div style="display:flex;gap:16px;align-items:center;margin-top:24px"><img src="/favicon.svg" alt="Castor do ${NAME}" width="72" height="72"><div><h1 style="margin:0">${TAGLINE}</h1><p class="lead" style="margin:6px 0 0">${SLOGAN}. Ferramentas grátis e sem cadastro, que rodam no seu navegador. Converta em um estalo.</p></div></div>
 ${privBadge}${AD(1)}<section id="ferramentas"><h2>Ferramentas</h2>${toolCards(tools)}</section>${AD(2)}
 <section class="prose"><h2>Por que o processamento local?</h2><p>A maioria dos conversores online envia o seu arquivo para um servidor. Aqui o trabalho é feito pelo próprio navegador. Fotos, documentos e dados pessoais não saem do seu aparelho, e a conversão costuma ser mais rápida.</p></section>`,
   });
 
   const sobre = layout({
     path: "/sobre/", title: "Sobre", desc: `Sobre o ${NAME}.`,
-    body: `<h1>Sobre</h1><div class="prose"><p>O ${NAME} reúne ferramentas simples de conversão que funcionam inteiramente no navegador. A ideia é ser rápido como um estalar de dedos, gratuito e sem cadastro: nenhum arquivo seu é enviado para os nossos servidores.</p><p>O site é mantido com anúncios. Se encontrar um erro ou tiver uma sugestão de ferramenta, fale pela página de <a href="/contato/">contato</a>.</p></div>`,
+    body: `<h1>Sobre</h1><div class="prose"><p><strong>${NAME}: ${TAGLINE}.</strong> É um lugar para quem trabalha encontrar o que precisa para facilitar a rotina, sem complicação e sem pose. Por enquanto são ferramentas de conversão de imagem e QR Code; PDF e calculadoras vêm a seguir.</p><p>Tudo funciona no navegador, rápido como um estalar de dedos, de graça e sem cadastro: nenhum arquivo seu é enviado para os nossos servidores. ${SLOGAN}.</p><p>O site é mantido com anúncios. Se encontrar um erro ou tiver uma sugestão de ferramenta, fale pela página de <a href="/contato/">contato</a>.</p></div>`,
   });
 
   const contato = layout({

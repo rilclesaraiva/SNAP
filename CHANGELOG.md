@@ -1,6 +1,10 @@
 # Changelog
 
 ## [Unreleased]
+
+### Changed
+- Identidade: tagline "O parceiro de quem faz acontecer" e lema "Menos complicação, mais solução" na home, no rodapé e em Sobre.
+
 ### Added
 - Estrutura inicial do projeto: `CLAUDE.md`, CI, licença GPL-3.0 e README.
 - Site com nome SNAP e mascote castor (ícone SVG original).

@@ -1,5 +1,5 @@
 // Layout comum a todas as páginas. Sem regra de negócio.
-import { NAME, SITE, YEAR } from "./config.mjs";
+import { NAME, SITE, YEAR, SLOGAN } from "./config.mjs";
 
 export const AD = (n) => `<div class="ad-slot" data-slot="${n}"><!-- ANÚNCIO ${n} --></div>`;
 
@@ -29,7 +29,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ""}
 <main class="wrap">
 ${body}
 </main>
-<footer class="wrap"><a href="/privacidade/">Privacidade</a><a href="/sobre/">Sobre</a><a href="/contato/">Contato</a><p>© ${YEAR} ${NAME}. Seus arquivos são processados no seu aparelho.</p></footer>
+<footer class="wrap"><a href="/privacidade/">Privacidade</a><a href="/sobre/">Sobre</a><a href="/contato/">Contato</a><p>© ${YEAR} ${NAME}: ${SLOGAN}. Seus arquivos são processados no seu aparelho.</p></footer>
 <script src="/app.js"></script>
 </body></html>`;
 }

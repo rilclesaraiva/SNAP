@@ -7,6 +7,12 @@ mesmo commit. Segue o documento de estrutura de 20/11/2026.
 ## Projeto
 SNAP — site de ferramentas de conversão que rodam no navegador (imagem, QR Code e, em
 seguida, PDF), grátis e sem cadastro, mantido com anúncios. Mascote: um castor de capacete.
+- Identidade (17/12/2026): **SNAP, o parceiro de quem faz acontecer.** Lema: "Menos complicação, mais solução".
+  Um lugar onde o trabalhador encontra o que precisa para facilitar a rotina (documentos, cálculos de
+  salário, contas pessoais, pequenas tarefas). Tom: esperto, desenrolado, versátil, resolve problema;
+  sem pose de empresa milionária e sem cara de app burocrático. Textos do site seguem esse tom.
+  Mascote: o castor, habilidoso, inteligente e cheio de recursos; deve virar a cara do projeto.
+  Lema e tagline ficam em `src/core/config.mjs` (`TAGLINE`, `SLOGAN`).
 - Tipo: público · Público-alvo: regional: Brasil (português)
 - Nome nos arquivos: `snap`
 
