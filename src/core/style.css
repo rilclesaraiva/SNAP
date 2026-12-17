@@ -100,7 +100,7 @@ textarea{width:100%;min-height:96px}
 .faq details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
 .faq summary{cursor:pointer;font-weight:700}
 #qrout{text-align:center;margin-top:16px}
-#qrout img,#qrout canvas,#qrout svg{max-width:240px;width:100%;image-rendering:pixelated;border-radius:8px}
+#qrout img,#qrout canvas,#qrout svg{max-width:240px;width:100%;height:auto;aspect-ratio:1;image-rendering:pixelated;border-radius:8px}
 /* sobre */
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:26px 0 0}
 .trio b{display:block;font-size:18px;margin-bottom:4px}

@@ -19,3 +19,4 @@
 - CI: build, testes e publicação no Cloudflare a cada push na main.
 ### Changed
 ### Fixed
+- QR Code: o preview deixava um vão enorme acima e abaixo do código (o SVG mantinha a altura de 512 px ou mais). Agora ele fica quadrado, com 240 px no máximo.
