@@ -68,9 +68,12 @@ test("tema segue o sistema (claro e escuro) e não usa branco puro (decisão do 
   assert.doesNotMatch(css, /#ffffff/i);
 });
 
-test("a página inicial tem a busca, o castor e as ferramentas de imagem", () => {
+test("a página inicial tem a busca, a marca SNAP (sem castor) e as ferramentas de imagem", () => {
   const c = read("index.html");
   assert.match(c, /id="q"/);
+  assert.match(c, /aria-label="SNAP"/);
+  assert.doesNotMatch(c, /castor/i);
+  assert.doesNotMatch(read("favicon.svg"), /castor/i);
   assert.match(c, /id="imagem"/);
   for (const t of tools) assert.ok(c.includes(`href="/${t.slug}/"`), t.slug);
 });

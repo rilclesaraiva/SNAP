@@ -1,6 +1,6 @@
 // Layout comum a todas as páginas. Sem regra de negócio.
 import { NAME, SITE, YEAR, TAGLINE, SLOGAN, SUPPORT_URL, REPO_URL } from "./config.mjs";
-import { sprite, icon } from "./icons.mjs";
+import { sprite, icon, wordmark } from "./icons.mjs";
 
 export const AD = (n) => `<div class="ad-slot" data-slot="${n}"><!-- ANÚNCIO ${n} --></div>`;
 
@@ -28,11 +28,11 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ""}
 <!-- ADS-HEAD: script da rede de anúncios entra aqui -->
 </head><body>
 ${sprite}
-<header class="top"><div class="wrap"><a class="logo" href="/"><img src="/favicon.svg" alt="" width="40" height="40">${NAME}</a><nav aria-label="Principal"><a href="/#imagem">Imagem</a><a href="/gerador-qr-code/">QR Code</a><a href="/sobre/">Sobre</a></nav><a class="support" href="${SUPPORT_URL}" rel="noopener">${icon("heart")}<span>Apoie o projeto</span></a></div></header>
+<header class="top"><div class="wrap"><a class="logo" href="/">${wordmark()}</a><nav aria-label="Principal"><a href="/#imagem">Imagem</a><a href="/gerador-qr-code/">QR Code</a><a href="/sobre/">Sobre</a></nav><a class="support" href="${SUPPORT_URL}" rel="noopener">${icon("heart")}<span>Apoie o projeto</span></a></div></header>
 ${hero || ""}<main class="wrap">
 ${body}
 </main>
-<footer class="foot"><div class="wrap foot-in"><div class="foot-brand"><a class="logo" href="/"><img src="/favicon.svg" alt="" width="36" height="36">${NAME}</a><p class="foot-tag">${TAGLINE}.</p><p>${SLOGAN}.</p></div><div><b>Ferramentas</b><a href="/#imagem">Imagem</a><a href="/gerador-qr-code/">QR Code</a></div><div><b>Projeto</b><a href="/sobre/">Sobre</a><a href="/contato/">Contato</a><a href="/privacidade/">Privacidade</a></div><div><b>Apoie</b><a href="${SUPPORT_URL}" rel="noopener">Buy Me a Coffee</a><a href="${REPO_URL}" rel="noopener">GitHub</a></div></div><p class="wrap foot-copy">© ${YEAR} ${NAME}. Seus arquivos são processados no seu aparelho.</p></footer>
+<footer class="foot"><div class="wrap foot-in"><div class="foot-brand"><a class="logo" href="/">${wordmark()}</a><p class="foot-tag">${TAGLINE}.</p><p>${SLOGAN}.</p></div><div><b>Ferramentas</b><a href="/#imagem">Imagem</a><a href="/gerador-qr-code/">QR Code</a></div><div><b>Projeto</b><a href="/sobre/">Sobre</a><a href="/contato/">Contato</a><a href="/privacidade/">Privacidade</a></div><div><b>Apoie</b><a href="${SUPPORT_URL}" rel="noopener">Buy Me a Coffee</a><a href="${REPO_URL}" rel="noopener">GitHub</a></div></div><p class="wrap foot-copy">© ${YEAR} ${NAME}. Seus arquivos são processados no seu aparelho.</p></footer>
 <script src="/app.js"></script>
 </body></html>`;
 }

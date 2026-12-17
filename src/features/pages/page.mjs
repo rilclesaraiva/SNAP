@@ -15,7 +15,7 @@ export function render() {
 <h1>${TAGLINE}</h1><p class="slogan">${SLOGAN}.</p>
 <form class="search" id="searchf" role="search"><label class="sr" for="q">Buscar ferramenta</label>${icon("search")}<input id="q" type="search" placeholder="O que você precisa resolver? Ex.: HEIC para JPG" autocomplete="off"><button class="btn" type="submit">Buscar</button></form>
 <p class="quick"><span>Mais usadas:</span>${quick}</p></div>
-<div class="hero-art"><img src="/favicon.svg" alt="Castor do ${NAME}" width="240" height="240"><p class="privc">${icon("lock")} Seus arquivos não saem do aparelho</p></div></div></section><div class="haz" aria-hidden="true"></div>`;
+<div class="hero-art"><img src="/favicon.svg" alt="${NAME}" width="240" height="240"><p class="privc">${icon("lock")} Seus arquivos não saem do aparelho</p></div></div></section><div class="haz" aria-hidden="true"></div>`;
   const home = layout({
     path: "/",
     title: "Converta em um estalo: ferramentas grátis de imagem e QR Code",

@@ -6,12 +6,12 @@ mesmo commit. Segue o documento de estrutura de 20/11/2026.
 
 ## Projeto
 SNAP — site de ferramentas de conversão que rodam no navegador (imagem, QR Code e, em
-seguida, PDF), grátis e sem cadastro, mantido com anúncios. Mascote: um castor de capacete.
+seguida, PDF), grátis e sem cadastro, mantido com anúncios. Marca: a própria palavra SNAP (sem mascote).
 - Identidade (17/12/2026): **SNAP, o parceiro de quem faz acontecer.** Lema: "Menos complicação, mais solução".
   Um lugar onde o trabalhador encontra o que precisa para facilitar a rotina (documentos, cálculos de
   salário, contas pessoais, pequenas tarefas). Tom: esperto, desenrolado, versátil, resolve problema;
   sem pose de empresa milionária e sem cara de app burocrático. Textos do site seguem esse tom.
-  Mascote: o castor, habilidoso, inteligente e cheio de recursos; deve virar a cara do projeto.
+  Marca (17/12/2026): o ícone é a própria palavra SNAP, sem castor nem outro mascote (decisão do mantenedor).
   Lema e tagline ficam em `src/core/config.mjs` (`TAGLINE`, `SLOGAN`).
 - Tipo: público · Público-alvo: regional: Brasil (português)
 - Nome nos arquivos: `snap`
@@ -27,7 +27,7 @@ seguida, PDF), grátis e sem cadastro, mantido com anúncios. Mascote: um castor
 - Mapa: core → `src/core` · data → `src/data` · features → `src/features` · entrada → `src/build.mjs`
 - Versão: `version` em `package.json`, só para nomear o build do CI. Não há releases: é um site, não um app.
 - Publicação: todo push na main com testes verdes é publicado pelo CI no Cloudflare (Workers com assets estáticos, `wrangler.jsonc`, Worker `snap`). Sem os secrets, o CI só testa.
-- Ícone: `src/core/icon.svg` (castor), só muda se o mantenedor pedir
+- Ícone: `src/core/icon.svg` (SNAP em âmbar sobre carvão, gerado por `markSvg()` em `src/core/icons.mjs`); o logo do topo e do rodapé é `wordmark()`. Só muda se o mantenedor pedir
 - Atualizações: não (site; é sempre a última versão)
 - Ajustes/Sobre de app: não se aplica (site). A página Sobre fica em `src/features/pages`.
 
@@ -79,7 +79,6 @@ Domínio ainda não existe: sem `SITE_URL`, o site sai com `noindex` e `robots.t
   e ajustamos ali. Só depois da aprovação dele o visual é aplicado no código e publicado.
 - Tema (17/12/2026): nunca tela de branco puro (cansa a vista de quem passa o dia na tela).
   O site segue o claro ou escuro do sistema (`prefers-color-scheme`), com fundos suaves nos dois.
-  O mascote passa a ter versão de corpo inteiro; o modelo escolhido vem do mantenedor.
 - Inspiração em outros sites é só referência (ex.: iLovePDF: ferramentas agrupadas por
   categoria, cartões com ícone). Melhorar e nunca copiar: sem reproduzir marca, ícones,
   textos ou layout idêntico de terceiros.
@@ -119,10 +118,9 @@ Domínio ainda não existe: sem `SITE_URL`, o site sai com `noindex` e `robots.t
 - Anúncios pornográficos (17/12/2026): proibidos pelo mantenedor.
 
 ## Contexto atual
-- Novo visual aplicado e no ar (17/12/2026, aprovado pelo mantenedor) com o castor antigo (`src/core/icon.svg`).
-  Falta só o mascote: o mantenedor reprovou os castores de corpo inteiro (ficaram "feios") e quer só a cabeça,
-  melhorada. Qualquer castor novo passa antes pelo artefato "SNAP novo visual". PDF e calculadoras aparecem
-  como "Em breve" na home até existirem.
+- Novo visual no ar (17/12/2026, aprovado pelo mantenedor). Castor removido: o ícone, o logo e o início usam a palavra SNAP
+  (o mantenedor dispensou a prévia em SVG para esta troca). Não propor mascote de novo sem ele pedir.
+  PDF e calculadoras aparecem como "Em breve" na home até existirem.
 - Foco: ferramentas de PDF, nesta ordem: juntar e dividir, comprimir, editar (texto,
   imagem, assinatura, destaque, girar, apagar páginas), imagem para PDF e PDF para JPG.
   Word para PDF só para documentos simples, depois.

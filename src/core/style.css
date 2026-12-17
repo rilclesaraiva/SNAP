@@ -15,7 +15,7 @@ a{color:var(--brn)}
 header.top{background:var(--card);border-bottom:1px solid var(--line)}
 header.top .wrap{display:flex;align-items:center;gap:20px;height:68px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;text-decoration:none;color:var(--ink);font-size:26px;letter-spacing:.5px}
-.logo img{width:40px;height:40px}
+.logo svg{height:26px;width:auto}
 header nav{display:flex;gap:22px;margin-left:12px;flex:1}
 header nav a{text-decoration:none;color:var(--ink);font-weight:600;font-size:15px}
 header nav a:hover{color:var(--brn)}
@@ -36,7 +36,7 @@ header nav a:hover{color:var(--brn)}
 .quick a:hover{border-color:var(--amb)}
 .hero-txt{min-width:0}
 .hero-art{text-align:center}
-.hero-art img{width:100%;max-width:240px;height:auto;filter:drop-shadow(0 10px 0 rgba(255,183,3,.18))}
+.hero-art img{width:100%;max-width:240px;height:auto}
 .privc{display:flex;gap:8px;align-items:center;justify-content:center;background:var(--card);color:var(--ink);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;margin:8px 0 0}
 .privc .i{color:var(--grn)}
 .haz{height:12px;background:repeating-linear-gradient(-45deg,var(--amb) 0 12px,#1E1A16 12px 24px)}
@@ -126,7 +126,7 @@ textarea{width:100%;min-height:96px}
 .foot a{display:block;color:#CFC9BD;text-decoration:none;margin:5px 0}
 .foot a:hover{color:var(--amb)}
 .foot .logo{color:#F1EDE3;font-size:22px}
-.foot .logo img{width:34px;height:34px}
+.foot .logo svg{height:22px}
 .foot-brand p{margin:6px 0 0}
 .foot-brand .foot-tag{color:var(--amb);font-weight:700}
 .foot-copy{border-top:1px solid #3A342C;padding-top:16px;padding-bottom:20px;margin:0 auto;color:#9A9386}

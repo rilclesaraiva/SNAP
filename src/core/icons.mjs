@@ -16,3 +16,14 @@ export const sprite = `<svg width="0" height="0" style="position:absolute" aria-
   .map(([k, v]) => `<symbol id="i-${k}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${v}</symbol>`)
   .join("")}</defs></svg>`;
 export const icon = (n, cls = "i") => `<svg class="${cls}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+
+// Marca: a própria palavra SNAP, desenhada em caminhos (sem depender de fonte). Cada letra tem 24 x 28.
+const L = {
+  S: '<path d="M21 11C21 7 18 5 12 5C6 5 3 7.5 3 11C3 15 7 16 12 16C17 16 21 17 21 21C21 25 18 27 12 27C6 27 3 25 3 21" fill="none" stroke="currentColor" stroke-width="6"/>',
+  N: '<path d="M0 28V0H7L17 18V0H24V28H17L7 10V28Z"/>',
+  A: '<path fill-rule="evenodd" d="M0 28L9 0H15L24 28H17L15.3 22H8.7L7 28ZM10.4 16H13.6L12 10Z"/>',
+  P: '<path fill-rule="evenodd" d="M0 0H15A9 9 0 0 1 15 18H7V28H0ZM7 6V12H15A3 3 0 0 0 15 6Z"/>',
+};
+export const wordmark = (cls = "wm") => `<svg class="${cls}" viewBox="0 -2 114 32" role="img" aria-label="SNAP" fill="currentColor">${["S", "N", "A", "P"].map((c, i) => `<g transform="translate(${i * 30} 0)">${L[c]}</g>`).join("")}</svg>`;
+// Ícone quadrado (favicon): SN em cima, AP embaixo, âmbar sobre carvão.
+export const markSvg = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SNAP"><rect width="64" height="64" rx="14" fill="#1E1A16"/><g fill="#FFB703">${["S", "N", "A", "P"].map((c, i) => `<g transform="translate(${9.6 + (i % 2) * 24.4} ${6.2 + Math.floor(i / 2) * 27.8}) scale(.85)">${L[c].replaceAll("currentColor", "#FFB703")}</g>`).join("")}</g></svg>`;

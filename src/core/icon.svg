@@ -1,16 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Castor do SNAP">
-  <circle cx="11" cy="34" r="5.5" fill="#6b3f1d"/>
-  <circle cx="53" cy="34" r="5.5" fill="#6b3f1d"/>
-  <circle cx="32" cy="39" r="23" fill="#a8692f"/>
-  <ellipse cx="32" cy="48" rx="12.5" ry="9.5" fill="#ecd0a6"/>
-  <ellipse cx="32" cy="43" rx="5.2" ry="3.6" fill="#2b1a0e"/>
-  <rect x="28.2" y="48" width="7.6" height="8.5" rx="1.6" fill="#fff" stroke="#2b1a0e" stroke-width="1.2"/>
-  <line x1="32" y1="48.6" x2="32" y2="56" stroke="#2b1a0e" stroke-width="1"/>
-  <circle cx="23" cy="38" r="3.2" fill="#2b1a0e"/>
-  <circle cx="41" cy="38" r="3.2" fill="#2b1a0e"/>
-  <circle cx="24" cy="37" r="1" fill="#fff"/>
-  <circle cx="42" cy="37" r="1" fill="#fff"/>
-  <path d="M12 31 Q12 8 32 8 Q52 8 52 31 Z" fill="#f5b301"/>
-  <rect x="29" y="8" width="6" height="22" fill="#ffd24a"/>
-  <rect x="8" y="30" width="48" height="5.5" rx="2.75" fill="#e09b00"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SNAP"><rect width="64" height="64" rx="14" fill="#1E1A16"/><g fill="#FFB703"><g transform="translate(9.6 6.2) scale(.85)"><path d="M21 11C21 7 18 5 12 5C6 5 3 7.5 3 11C3 15 7 16 12 16C17 16 21 17 21 21C21 25 18 27 12 27C6 27 3 25 3 21" fill="none" stroke="#FFB703" stroke-width="6"/></g><g transform="translate(34 6.2) scale(.85)"><path d="M0 28V0H7L17 18V0H24V28H17L7 10V28Z"/></g><g transform="translate(9.6 34) scale(.85)"><path fill-rule="evenodd" d="M0 28L9 0H15L24 28H17L15.3 22H8.7L7 28ZM10.4 16H13.6L12 10Z"/></g><g transform="translate(34 34) scale(.85)"><path fill-rule="evenodd" d="M0 0H15A9 9 0 0 1 15 18H7V28H0ZM7 6V12H15A3 3 0 0 0 15 6Z"/></g></g></svg>
