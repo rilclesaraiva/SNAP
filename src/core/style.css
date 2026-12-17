@@ -94,7 +94,8 @@ textarea{width:100%;min-height:96px}
 .item .pdfi{width:56px;height:56px;border-radius:8px;background:var(--pdfbg);color:var(--pdf);display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
 .btn.sm{padding:6px 12px;font-size:15px;border-radius:10px}
 .note{margin:14px 0 0;font-size:14px;color:var(--mut)}
-.note:empty{display:none}
+.note:empty,.list:empty{display:none}
+.row:not(:has(> :not([hidden]))){display:none}
 .item .meta{flex:1;min-width:0;font-size:14px}
 .item .meta b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .item .meta span{color:var(--mut)}
