@@ -207,7 +207,7 @@ window.initPdfSplit = function () {
       try { const lib = await pdfJs(); pdfd = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise; } catch (e) { pdfd = null; }
       info.textContent = f.name + " · " + n + " página" + (n === 1 ? "" : "s") + " · " + fmtSize(f.size);
       ranges = [{ from: 1, to: n }]; sel = []; pagesEl.value = ""; merge1.checked = merge2.checked = false;
-      document.querySelector('input[name="pm"][value="all"]').checked = true;
+      document.querySelector('input[name="pm"][value="sel"]').checked = true;
       drawRanges(); buildThumbs(); setTab("range");
       opts.hidden = false; say(pdfd ? "" : "Não consegui carregar a visualização das páginas, mas dá para dividir normalmente.");
     } catch (e) { file = null; opts.hidden = true; say(e.message, true); }

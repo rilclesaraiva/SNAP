@@ -26,9 +26,9 @@ const split = () => {
 <div id="pane-range"><div id="ranges"></div>
 <div class="row"><button id="addr" type="button" class="btn sec sm">+ Adicionar intervalo</button></div>
 <div class="row"><label><input id="merge1" type="checkbox"> Unir todos os intervalos em um único PDF</label></div></div>
-<div id="pane-pages" hidden><div class="row"><label><input type="radio" name="pm" value="all" checked> Extrair todas as páginas (um PDF por página)</label></div>
-<div class="row"><label><input type="radio" name="pm" value="sel"> Selecionar páginas</label></div>
-<div id="selbox" hidden><div class="row"><label for="pages">Páginas <input id="pages" type="text" inputmode="numeric" placeholder="Toque nas páginas ou digite 1-3, 5" style="width:240px"></label><button id="selall" type="button" class="btn sec sm">Todas</button><button id="selnone" type="button" class="btn sec sm">Limpar</button></div>
+<div id="pane-pages" hidden><div class="row"><label><input type="radio" name="pm" value="sel" checked> Selecionar páginas</label></div>
+<div class="row"><label><input type="radio" name="pm" value="all"> Extrair todas as páginas (um PDF por página)</label></div>
+<div id="selbox"><div class="row"><label for="pages">Páginas <input id="pages" type="text" inputmode="numeric" placeholder="Toque nas páginas ou digite 1-3, 5" style="width:240px"></label><button id="selall" type="button" class="btn sec sm">Todas</button><button id="selnone" type="button" class="btn sec sm">Limpar</button></div>
 <div class="row"><label><input id="merge2" type="checkbox"> Unir as páginas selecionadas em um único PDF</label></div></div></div>
 <p id="count" class="note" role="status"></p>
 <div class="row"><button id="go" class="btn">Dividir PDF</button></div></div>
