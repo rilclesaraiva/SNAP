@@ -109,3 +109,9 @@ test("as páginas de PDF carregam a pdf-lib de versão fixa e existem na home", 
   assert.match(read("juntar-pdf/index.html"), /<a href="\/#pdf">PDF<\/a> › Juntar PDF/);
   assert.ok(files.includes("juntar-pdf/index.html") && files.includes("dividir-pdf/index.html"));
 });
+
+test("ferramentas de PDF ficam na categoria PDF, na ordem certa", () => {
+  const pdf = tools.filter((t) => t.cat === "pdf").map((t) => t.slug);
+  assert.deepEqual(pdf, ["juntar-pdf", "dividir-pdf", "imagem-para-pdf", "pdf-para-jpg"]);
+  assert.equal(tools.filter((t) => t.cat === "img").some((t) => /pdf/.test(t.slug)), false);
+});

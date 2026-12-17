@@ -19,6 +19,12 @@ const raw = [
     why: "Juntar PDFs ajuda a mandar um documento só em vez de vários anexos, como contrato, comprovantes e documentos pessoais.",
   },
   {
+    slug: "dividir-pdf", kind: "pdfsplit",
+    title: "Dividir PDF online grátis: extraia páginas sem enviar o arquivo",
+    desc: "Separe um PDF em páginas ou extraia só as que você precisa. Tudo no navegador, grátis e sem cadastro.",
+    why: "Dividir um PDF ajuda a mandar só as páginas certas, sem expor o resto do documento.",
+  },
+  {
     slug: "imagem-para-pdf", kind: "imgpdf",
     title: "Imagem para PDF online grátis: JPG, PNG e WebP em um PDF",
     desc: "Transforme fotos e imagens em um PDF, uma por página, no navegador. Escolha A4 ou o tamanho da imagem. Grátis e sem cadastro.",
@@ -29,12 +35,6 @@ const raw = [
     title: "PDF para JPG online grátis: cada página vira uma imagem",
     desc: "Converta as páginas de um PDF em imagens JPG no navegador. Escolha a qualidade e baixe uma por uma ou todas. Sem enviar o arquivo.",
     why: "Imagem abre em qualquer lugar e é fácil de mandar por mensagem. Converter o PDF em JPG ajuda quando o site ou o app não aceita PDF.",
-  },
-  {
-    slug: "dividir-pdf", kind: "pdfsplit",
-    title: "Dividir PDF online grátis: extraia páginas sem enviar o arquivo",
-    desc: "Separe um PDF em páginas ou extraia só as que você precisa. Tudo no navegador, grátis e sem cadastro.",
-    why: "Dividir um PDF ajuda a mandar só as páginas certas, sem expor o resto do documento.",
   },
   {
     slug: "heic-para-jpg", kind: "conv", src: "HEIC", dst: "JPG", target: "image/jpeg",
@@ -63,8 +63,8 @@ const raw = [
   })),
 ];
 
-export const catOf = (t) => (t.kind === "qr" ? "qr" : t.kind.startsWith("pdf") ? "pdf" : "img");
-export const iconOf = (t) => (t.kind.startsWith("pdf") ? "pdf" : t.kind === "qr" ? "qr" : t.kind === "compress" ? "compress" : t.src === "HEIC" ? "photo" : "convert");
+export const catOf = (t) => (t.kind === "qr" ? "qr" : /pdf/.test(t.kind) ? "pdf" : "img");
+export const iconOf = (t) => (/pdf/.test(t.kind) ? "pdf" : t.kind === "qr" ? "qr" : t.kind === "compress" ? "compress" : t.src === "HEIC" ? "photo" : "convert");
 export const tile = (name, cat, cls = "tile") => `<span class="${cls}" data-cat="${cat}">${icon(name)}</span>`;
 
 export const nameOf = (t) =>
