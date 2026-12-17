@@ -19,6 +19,18 @@ const raw = [
     why: "Juntar PDFs ajuda a mandar um documento só em vez de vários anexos, como contrato, comprovantes e documentos pessoais.",
   },
   {
+    slug: "imagem-para-pdf", kind: "imgpdf",
+    title: "Imagem para PDF online grátis: JPG, PNG e WebP em um PDF",
+    desc: "Transforme fotos e imagens em um PDF, uma por página, no navegador. Escolha A4 ou o tamanho da imagem. Grátis e sem cadastro.",
+    why: "Muito formulário e documento pede um PDF só, e nem sempre você tem o arquivo pronto: dá para montar um a partir de fotos tiradas com o celular.",
+  },
+  {
+    slug: "pdf-para-jpg", kind: "pdfjpg",
+    title: "PDF para JPG online grátis: cada página vira uma imagem",
+    desc: "Converta as páginas de um PDF em imagens JPG no navegador. Escolha a qualidade e baixe uma por uma ou todas. Sem enviar o arquivo.",
+    why: "Imagem abre em qualquer lugar e é fácil de mandar por mensagem. Converter o PDF em JPG ajuda quando o site ou o app não aceita PDF.",
+  },
+  {
     slug: "dividir-pdf", kind: "pdfsplit",
     title: "Dividir PDF online grátis: extraia páginas sem enviar o arquivo",
     desc: "Separe um PDF em páginas ou extraia só as que você precisa. Tudo no navegador, grátis e sem cadastro.",
@@ -56,10 +68,10 @@ export const iconOf = (t) => (t.kind.startsWith("pdf") ? "pdf" : t.kind === "qr"
 export const tile = (name, cat, cls = "tile") => `<span class="${cls}" data-cat="${cat}">${icon(name)}</span>`;
 
 export const nameOf = (t) =>
-  t.kind === "pdfmerge" ? "Juntar PDF" : t.kind === "pdfsplit" ? "Dividir PDF" : t.kind === "conv" ? `${t.src} para ${t.dst}` : t.kind === "compress" ? "Comprimir imagem" : "Gerador de QR Code";
+  t.kind === "imgpdf" ? "Imagem para PDF" : t.kind === "pdfjpg" ? "PDF para JPG" : t.kind === "pdfmerge" ? "Juntar PDF" : t.kind === "pdfsplit" ? "Dividir PDF" : t.kind === "conv" ? `${t.src} para ${t.dst}` : t.kind === "compress" ? "Comprimir imagem" : "Gerador de QR Code";
 
 export const blurb = (t) =>
-  t.kind === "pdfmerge" ? "Una vários PDFs em um só" : t.kind === "pdfsplit" ? "Separe ou extraia páginas" : t.kind === "conv" ? `Converta ${t.src} em ${t.dst}` : t.kind === "compress" ? "Reduza o tamanho de fotos" : "Crie QR Codes em JPG, PNG ou SVG";
+  t.kind === "imgpdf" ? "Monte um PDF com suas imagens" : t.kind === "pdfjpg" ? "Cada página vira um JPG" : t.kind === "pdfmerge" ? "Una vários PDFs em um só" : t.kind === "pdfsplit" ? "Separe ou extraia páginas" : t.kind === "conv" ? `Converta ${t.src} em ${t.dst}` : t.kind === "compress" ? "Reduza o tamanho de fotos" : "Crie QR Codes em JPG, PNG ou SVG";
 
 export const toolCards = (list) =>
   `<div class="tools">${list

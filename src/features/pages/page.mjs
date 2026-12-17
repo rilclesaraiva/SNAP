@@ -17,10 +17,10 @@ export function render() {
     desc: "Converta HEIC para JPG, comprima imagens e crie QR Codes grátis. Tudo no navegador, sem cadastro e sem enviar arquivos.",
     hero,
     body: `${AD(1)}
-<section id="pdf"><h2 class="sec" data-cat="pdf">Ferramentas de PDF <small>juntam e dividem no navegador</small></h2>${toolCards(pdfTools)}</section>
+<section id="pdf"><h2 class="sec" data-cat="pdf">Ferramentas de PDF <small>feitas no navegador</small></h2>${toolCards(pdfTools)}</section>
 <section id="imagem"><h2 class="sec" data-cat="img">Ferramentas de imagem <small>convertem e comprimem no navegador</small></h2>${toolCards(imgTools)}</section>
 <section class="duo"><a class="big-card" href="/${qr.slug}/">${tile("qr", "qr", "tile big")}<span><b>Gerador de QR Code</b><span>Link ou texto para JPG, PNG ou SVG, sempre com fundo branco.</span></span></a>
-<div class="big-card soon">${tile("pdf", "pdf", "tile big")}<span><b>Mais PDF e calculadoras <em>Em breve</em></b><span>Comprimir e editar PDF, e contas de rescisão, férias e 13º salário.</span></span></div></section>
+<div class="big-card soon">${tile("pdf", "pdf", "tile big")}<span><b>Editar PDF e calculadoras <em>Em breve</em></b><span>Editar PDF (texto, assinatura, destaque) e contas de rescisão, férias e 13º salário.</span></span></div></section>
 <section class="values"><div>${icon("gift")}<b>Grátis de verdade</b><span>Sem limite de usos, sem cadastro e sem cobrança por mês.</span></div><div>${icon("lock")}<b>Privado por padrão</b><span>O arquivo é processado no seu navegador e não vai para o nosso servidor.</span></div><div>${icon("bolt")}<b>Sem espera</b><span>Baixe na hora, sem contagem regressiva.</span></div></section>
 ${AD(2)}
 <section class="prose"><h2>Por que o processamento local?</h2><p>A maioria dos conversores online envia o seu arquivo para um servidor. Aqui o trabalho é feito pelo próprio navegador. Fotos, documentos e dados pessoais não saem do seu aparelho, e a conversão costuma ser mais rápida.</p></section>`,
@@ -28,7 +28,7 @@ ${AD(2)}
 
   const sobre = layout({
     path: "/sobre/", title: "Sobre", desc: `Sobre o ${NAME}.`,
-    body: `<div class="narrow"><h1>Sobre o ${NAME}</h1><p class="tag">${TAGLINE}.</p><div class="prose"><p>É um lugar para quem trabalha encontrar o que precisa para facilitar a rotina, sem complicação e sem pose. Por enquanto são ferramentas de PDF (juntar e dividir), conversão de imagem e QR Code; mais PDF e calculadoras vêm a seguir.</p><p>Tudo funciona no navegador, rápido como um estalar de dedos, de graça e sem cadastro: nenhum arquivo seu é enviado para os nossos servidores. ${SLOGAN}.</p><p>O site é mantido com anúncios. Se encontrar um erro ou tiver uma sugestão de ferramenta, fale pela página de <a href="/contato/">contato</a>.</p></div>
+    body: `<div class="narrow"><h1>Sobre o ${NAME}</h1><p class="tag">${TAGLINE}.</p><div class="prose"><p>É um lugar para quem trabalha encontrar o que precisa para facilitar a rotina, sem complicação e sem pose. Por enquanto são ferramentas de PDF (juntar, dividir, imagem para PDF e PDF para JPG), conversão de imagem e QR Code; mais PDF e calculadoras vêm a seguir.</p><p>Tudo funciona no navegador, rápido como um estalar de dedos, de graça e sem cadastro: nenhum arquivo seu é enviado para os nossos servidores. ${SLOGAN}.</p><p>O site é mantido com anúncios. Se encontrar um erro ou tiver uma sugestão de ferramenta, fale pela página de <a href="/contato/">contato</a>.</p></div>
 <div class="trio"><div class="card"><b>Grátis de verdade</b><span>Sem limite de usos nem cadastro. O site é mantido com anúncios.</span></div><div class="card"><b>Privado por padrão</b><span>Os arquivos ficam no seu aparelho. Nada é enviado ao nosso servidor.</span></div><div class="card"><b>Feito às claras</b><span>O código é aberto (GPL-3.0) e o uso de IA no desenvolvimento está dito no <a href="${REPO_URL}" rel="noopener">GitHub</a>.</span></div></div>
 <a class="support-card" href="${SUPPORT_URL}" rel="noopener">${icon("heart")}<span><b>Apoie o projeto</b><span>O ${NAME} é gratuito. Um café ajuda a manter o site no ar e a criar mais ferramentas.</span></span></a></div>`,
   });

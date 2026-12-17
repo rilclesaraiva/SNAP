@@ -46,7 +46,7 @@ test("atributo hidden continua escondendo botões (regressão)", () => {
 test("app.js é JavaScript válido e expõe as ferramentas e a busca", () => {
   const code = read("app.js");
   new vm.Script(code); // lança erro se houver sintaxe inválida
-  for (const fn of ["initConverter", "initCompress", "initQR", "initPdfMerge", "initPdfSplit"]) assert.ok(code.includes(`window.${fn}`), fn);
+  for (const fn of ["initConverter", "initCompress", "initQR", "initPdfMerge", "initPdfSplit", "initImgPdf", "initPdfJpg"]) assert.ok(code.includes(`window.${fn}`), fn);
 });
 
 test("sem domínio configurado o site sai com noindex e robots fechado", () => {
@@ -103,6 +103,8 @@ test("intervalos de páginas do PDF: lê, mantém a ordem e recusa o que não ex
 
 test("as páginas de PDF carregam a pdf-lib de versão fixa e existem na home", () => {
   assert.match(read("app.js"), /pdf-lib@1\.17\.1\/dist\/pdf-lib\.min\.js/);
+  assert.match(read("app.js"), /pdfjs-dist@3\.11\.174\/build\/pdf\.min\.js/);
+  for (const f of ["imagem-para-pdf", "pdf-para-jpg"]) assert.ok(files.includes(f + "/index.html"), f);
   assert.match(read("index.html"), /id="pdf"/);
   assert.match(read("juntar-pdf/index.html"), /<a href="\/#pdf">PDF<\/a> › Juntar PDF/);
   assert.ok(files.includes("juntar-pdf/index.html") && files.includes("dividir-pdf/index.html"));

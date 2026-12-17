@@ -108,21 +108,22 @@ Domínio ainda não existe: sem `SITE_URL`, o site sai com `noindex` e `robots.t
 
 ## Decisões mantidas (não propor mudar sem o mantenedor pedir)
 - Site em `noindex` até haver domínio próprio (17/12/2026): evita indexar o endereço provisório.
-- HEIC, QR Code e PDF (pdf-lib 1.17.1, MIT) carregam bibliotecas do jsDelivr (17/12/2026): a de HEIC tem 1,3 MB e
+- HEIC, QR Code e PDF (pdf-lib 1.17.1, MIT; pdf.js 3.11.174, Apache-2.0, última versão em UMD) carregam bibliotecas do jsDelivr (17/12/2026): a de HEIC tem 1,3 MB e
   não coube no envio por conector; hospedar junto do site quando o CI estiver publicando.
 
 ## Decisões recusadas (não propor de novo sem o mantenedor pedir)
 - Servidor para converter Word em PDF (17/12/2026): custo. Só depois que os anúncios pagarem.
 - GitHub Pages (17/12/2026): o site roda no Cloudflare.
 - Fluxo de Release do documento (tag, GitHub Release, "confirmo release") (17/12/2026): é um site, não um app; publica a cada push.
+- Comprimir PDF (17/12/2026): no navegador só economiza alguns KB, sem valor. Não propor de novo.
 - Anúncios pornográficos (17/12/2026): proibidos pelo mantenedor.
 
 ## Contexto atual
 - Novo visual no ar (17/12/2026, aprovado pelo mantenedor). Castor removido: o ícone, o logo e o início usam a palavra SNAP
   (o mantenedor dispensou a prévia em SVG para esta troca). Não propor mascote de novo sem ele pedir.
-  Comprimir e editar PDF e as calculadoras aparecem como "Em breve" na home até existirem.
-- Foco: ferramentas de PDF, nesta ordem: juntar e dividir (feitos em 17/12/2026), comprimir, editar (texto,
-  imagem, assinatura, destaque, girar, apagar páginas), imagem para PDF e PDF para JPG.
+  Editar PDF e as calculadoras aparecem como "Em breve" na home até existirem.
+- Foco: ferramentas de PDF. Feitos em 17/12/2026: juntar, dividir, imagem para PDF e PDF para JPG. Falta editar
+  (texto, imagem, assinatura, destaque, girar, apagar páginas).
   Word para PDF só para documentos simples, depois.
 - Pedido real de uso (colega do mantenedor): comprimir, juntar, editar e Word para PDF;
   reclamação dos sites concorrentes: limite de usos e cobrança de R$ 20 por mês.

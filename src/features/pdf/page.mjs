@@ -34,7 +34,38 @@ const split = () => {
   return { widget, steps, faqs, init: "initPdfSplit();" };
 };
 
+const imgpdf = () => {
+  const widget = `<div class="card"><div id="drop" class="drop" tabindex="0" role="button"><strong>Escolha ou arraste as imagens</strong><small>JPG, PNG ou WebP. Várias de uma vez, cada uma vira uma página</small></div>
+<input id="file" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+<div id="list" class="list"></div>
+<div class="row"><label>Tamanho da página <select id="psize"><option value="a4">A4 (a imagem cabe na folha)</option><option value="fit">Igual à imagem</option></select></label></div>
+<div class="row"><button id="go" class="btn" hidden>Criar PDF</button><button id="clear" class="btn sec" hidden>Limpar lista</button></div><p id="msg" class="note" role="status"></p><div id="res" class="list"></div></div>${privBadge}`;
+  const steps = `<ol><li>Escolha as imagens, na ordem que quiser ou ajuste depois com as setas.</li><li>Escolha entre página A4 ou do tamanho da imagem.</li><li>Toque em Criar PDF e baixe o arquivo.</li></ol>`;
+  const faqs = [
+    ["As fotos do celular saem na posição certa?", "Sim. A rotação da foto é respeitada antes de colocar no PDF."],
+    ["Dá para usar fotos HEIC do iPhone?", "Ainda não aqui. Converta antes em HEIC para JPG, aqui mesmo no SNAP, e depois monte o PDF."],
+    ["Meus arquivos são enviados para algum servidor?", "Não. O PDF é montado no seu navegador."],
+  ];
+  return { widget, steps, faqs, init: "initImgPdf();" };
+};
+
+const pdfjpg = () => {
+  const widget = `<div class="card"><div id="drop" class="drop" tabindex="0" role="button"><strong>Escolha ou arraste um PDF</strong><small>Cada página vira uma imagem JPG</small></div>
+<input id="file" type="file" accept="application/pdf,.pdf" hidden>
+<div id="opts" hidden><div id="info" class="note"></div>
+<div class="row"><label>Qualidade <select id="scale"><option value="1.5">Normal</option><option value="2" selected>Alta</option><option value="3">Máxima (arquivos maiores)</option></select></label></div>
+<div class="row"><button id="go" class="btn">Converter para JPG</button></div></div>
+<p id="msg" class="note" role="status"></p><div id="res" class="list"></div><div class="row"><button id="all" class="btn sec" hidden>Baixar todas</button></div></div>${privBadge}`;
+  const steps = `<ol><li>Escolha o PDF.</li><li>Escolha a qualidade. Alta serve para a maioria dos usos.</li><li>Baixe cada página ou todas de uma vez.</li></ol>`;
+  const faqs = [
+    ["Qual qualidade devo escolher?", "Alta serve para ler na tela e enviar por mensagem. Use Máxima se precisar imprimir ou dar zoom."],
+    ["Meus arquivos são enviados para algum servidor?", "Não. O PDF é lido e convertido no seu navegador."],
+    ["Dá para converter PDF com senha?", "Ainda não. Tire a senha e tente de novo."],
+  ];
+  return { widget, steps, faqs, init: "initPdfJpg();" };
+};
+
 export function render(t) {
-  const p = t.kind === "pdfmerge" ? merge() : split();
+  const p = { pdfmerge: merge, pdfsplit: split, imgpdf, pdfjpg }[t.kind]();
   return toolPage(t, { ...p, others: others(t.slug) });
 }
