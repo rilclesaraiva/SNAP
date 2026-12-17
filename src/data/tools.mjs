@@ -13,6 +13,18 @@ const pairs = [
 
 const raw = [
   {
+    slug: "juntar-pdf", kind: "pdfmerge",
+    title: "Juntar PDF online grátis, sem enviar seus arquivos",
+    desc: "Una vários PDFs em um só no seu navegador. Escolha a ordem, baixe e pronto. Grátis, sem cadastro e sem limite de uso.",
+    why: "Juntar PDFs ajuda a mandar um documento só em vez de vários anexos, como contrato, comprovantes e documentos pessoais.",
+  },
+  {
+    slug: "dividir-pdf", kind: "pdfsplit",
+    title: "Dividir PDF online grátis: extraia páginas sem enviar o arquivo",
+    desc: "Separe um PDF em páginas ou extraia só as que você precisa. Tudo no navegador, grátis e sem cadastro.",
+    why: "Dividir um PDF ajuda a mandar só as páginas certas, sem expor o resto do documento.",
+  },
+  {
     slug: "heic-para-jpg", kind: "conv", src: "HEIC", dst: "JPG", target: "image/jpeg",
     accept: ".heic,.heif,image/heic,image/heif",
     title: "Converter HEIC para JPG grátis, sem enviar a foto",
@@ -39,15 +51,15 @@ const raw = [
   })),
 ];
 
-export const catOf = (t) => (t.kind === "qr" ? "qr" : "img");
-export const iconOf = (t) => (t.kind === "qr" ? "qr" : t.kind === "compress" ? "compress" : t.src === "HEIC" ? "photo" : "convert");
+export const catOf = (t) => (t.kind === "qr" ? "qr" : t.kind.startsWith("pdf") ? "pdf" : "img");
+export const iconOf = (t) => (t.kind.startsWith("pdf") ? "pdf" : t.kind === "qr" ? "qr" : t.kind === "compress" ? "compress" : t.src === "HEIC" ? "photo" : "convert");
 export const tile = (name, cat, cls = "tile") => `<span class="${cls}" data-cat="${cat}">${icon(name)}</span>`;
 
 export const nameOf = (t) =>
-  t.kind === "conv" ? `${t.src} para ${t.dst}` : t.kind === "compress" ? "Comprimir imagem" : "Gerador de QR Code";
+  t.kind === "pdfmerge" ? "Juntar PDF" : t.kind === "pdfsplit" ? "Dividir PDF" : t.kind === "conv" ? `${t.src} para ${t.dst}` : t.kind === "compress" ? "Comprimir imagem" : "Gerador de QR Code";
 
 export const blurb = (t) =>
-  t.kind === "conv" ? `Converta ${t.src} em ${t.dst}` : t.kind === "compress" ? "Reduza o tamanho de fotos" : "Crie QR Codes em JPG, PNG ou SVG";
+  t.kind === "pdfmerge" ? "Una vários PDFs em um só" : t.kind === "pdfsplit" ? "Separe ou extraia páginas" : t.kind === "conv" ? `Converta ${t.src} em ${t.dst}` : t.kind === "compress" ? "Reduza o tamanho de fotos" : "Crie QR Codes em JPG, PNG ou SVG";
 
 export const toolCards = (list) =>
   `<div class="tools">${list
@@ -59,5 +71,5 @@ export const others = (cur) =>
 
 export const tools = raw.map((t) => ({
   ...t, cat: catOf(t), icon: iconOf(t),
-  crumb: t.kind === "qr" ? "QR Code" : `<a href="/#imagem">Imagem</a> › ${nameOf(t)}`,
+  crumb: t.kind === "qr" ? "QR Code" : catOf(t) === "pdf" ? `<a href="/#pdf">PDF</a> › ${nameOf(t)}` : `<a href="/#imagem">Imagem</a> › ${nameOf(t)}`,
 }));

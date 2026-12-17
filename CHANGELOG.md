@@ -11,6 +11,7 @@
 - Identidade: tagline "O parceiro de quem faz acontecer" e lema "Menos complicação, mais solução" na home, no rodapé e em Sobre.
 
 ### Added
+- Ferramentas de PDF no navegador: Juntar PDF (com ordem ajustável) e Dividir PDF (extrair páginas, como 1-3, 5, ou separar cada página), com a biblioteca pdf-lib 1.17.1 (MIT) carregada do jsDelivr só na hora de usar. Seção PDF na home e no menu; política de privacidade atualizada.
 - Site instalável: manifesto (nome SNAP), ícones PNG de app (incluindo o recortável do Android) e ícone da tela inicial do iPhone. "Adicionar à tela" passa a mostrar SNAP com o ícone novo. Sem service worker: não há uso offline.
 - Estrutura inicial do projeto: `CLAUDE.md`, CI, licença GPL-3.0 e README.
 - Site com nome SNAP.

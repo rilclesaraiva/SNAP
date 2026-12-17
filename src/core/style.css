@@ -90,6 +90,11 @@ textarea{width:100%;min-height:96px}
 .list{margin-top:16px;display:grid;gap:10px}
 .item{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card)}
 .item img{width:56px;height:56px;object-fit:cover;border-radius:8px;background:var(--soft)}
+.item .act{display:flex;gap:6px;flex:none}
+.item .pdfi{width:56px;height:56px;border-radius:8px;background:var(--pdfbg);color:var(--pdf);display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.btn.sm{padding:6px 12px;font-size:15px;border-radius:10px}
+.note{margin:14px 0 0;font-size:14px;color:var(--mut)}
+.note:empty{display:none}
 .item .meta{flex:1;min-width:0;font-size:14px}
 .item .meta b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .item .meta span{color:var(--mut)}

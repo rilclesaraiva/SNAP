@@ -108,7 +108,7 @@ Domínio ainda não existe: sem `SITE_URL`, o site sai com `noindex` e `robots.t
 
 ## Decisões mantidas (não propor mudar sem o mantenedor pedir)
 - Site em `noindex` até haver domínio próprio (17/12/2026): evita indexar o endereço provisório.
-- HEIC e QR Code carregam bibliotecas do jsDelivr (17/12/2026): a de HEIC tem 1,3 MB e
+- HEIC, QR Code e PDF (pdf-lib 1.17.1, MIT) carregam bibliotecas do jsDelivr (17/12/2026): a de HEIC tem 1,3 MB e
   não coube no envio por conector; hospedar junto do site quando o CI estiver publicando.
 
 ## Decisões recusadas (não propor de novo sem o mantenedor pedir)
@@ -120,8 +120,8 @@ Domínio ainda não existe: sem `SITE_URL`, o site sai com `noindex` e `robots.t
 ## Contexto atual
 - Novo visual no ar (17/12/2026, aprovado pelo mantenedor). Castor removido: o ícone, o logo e o início usam a palavra SNAP
   (o mantenedor dispensou a prévia em SVG para esta troca). Não propor mascote de novo sem ele pedir.
-  PDF e calculadoras aparecem como "Em breve" na home até existirem.
-- Foco: ferramentas de PDF, nesta ordem: juntar e dividir, comprimir, editar (texto,
+  Comprimir e editar PDF e as calculadoras aparecem como "Em breve" na home até existirem.
+- Foco: ferramentas de PDF, nesta ordem: juntar e dividir (feitos em 17/12/2026), comprimir, editar (texto,
   imagem, assinatura, destaque, girar, apagar páginas), imagem para PDF e PDF para JPG.
   Word para PDF só para documentos simples, depois.
 - Pedido real de uso (colega do mantenedor): comprimir, juntar, editar e Word para PDF;
@@ -130,7 +130,6 @@ Domínio ainda não existe: sem `SITE_URL`, o site sai com `noindex` e `robots.t
 - Domínio ainda não registrado; nenhuma rede de anúncios ativa (espaços `AD(1)` e `AD(2)`
   nas páginas e `<!-- ADS-HEAD -->` no layout). Planejado: Adsterra ou Monetag primeiro,
   AdSense com ~20 páginas e domínio próprio.
-- Existe um Worker antigo, `converte-local` (versão provisória do site, nome ConverteLocal),
-  na conta Cloudflare do mantenedor. Remover só depois que o `snap` estiver no ar, com o ok dele.
+- O Worker antigo `converte-local` foi apagado em 17/12/2026, com o ok do mantenedor. Existe também um Worker `busbus` na conta, que não é do SNAP: não mexer sem o mantenedor pedir.
 - Não conseguimos conferir as versões mais recentes das actions do CI (acesso a outros
   repositórios bloqueado na sessão): estão as do modelo do documento.

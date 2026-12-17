@@ -46,7 +46,7 @@ test("atributo hidden continua escondendo botões (regressão)", () => {
 test("app.js é JavaScript válido e expõe as ferramentas e a busca", () => {
   const code = read("app.js");
   new vm.Script(code); // lança erro se houver sintaxe inválida
-  for (const fn of ["initConverter", "initCompress", "initQR"]) assert.ok(code.includes(`window.${fn}`), fn);
+  for (const fn of ["initConverter", "initCompress", "initQR", "initPdfMerge", "initPdfSplit"]) assert.ok(code.includes(`window.${fn}`), fn);
 });
 
 test("sem domínio configurado o site sai com noindex e robots fechado", () => {
@@ -86,4 +86,24 @@ test("manifesto do app: nome SNAP, ícones existem e as páginas apontam para el
   assert.ok(m.icons.some((i) => i.purpose === "maskable"));
   assert.ok(files.includes("apple-touch-icon.png"));
   for (const f of html) assert.match(read(f), /rel="manifest" href="\/manifest\.webmanifest"/, f);
+});
+
+test("intervalos de páginas do PDF: lê, mantém a ordem e recusa o que não existe", () => {
+  const sandbox = { window: {}, document: {} };
+  vm.createContext(sandbox);
+  new vm.Script(read("app.js")).runInContext(sandbox);
+  const parse = sandbox.window.pdfParseRanges;
+  assert.deepEqual([...parse("1-3, 5", 8)], [0, 1, 2, 4]);
+  assert.deepEqual([...parse("3,1 2", 3)], [2, 0, 1]);
+  assert.throws(() => parse("9", 8), /8 páginas/);
+  assert.throws(() => parse("5-2", 8), /invertido/);
+  assert.throws(() => parse("a", 8), /Não entendi/);
+  assert.throws(() => parse("", 8), /Digite/);
+});
+
+test("as páginas de PDF carregam a pdf-lib de versão fixa e existem na home", () => {
+  assert.match(read("app.js"), /pdf-lib@1\.17\.1\/dist\/pdf-lib\.min\.js/);
+  assert.match(read("index.html"), /id="pdf"/);
+  assert.match(read("juntar-pdf/index.html"), /<a href="\/#pdf">PDF<\/a> › Juntar PDF/);
+  assert.ok(files.includes("juntar-pdf/index.html") && files.includes("dividir-pdf/index.html"));
 });
