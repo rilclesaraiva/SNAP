@@ -1,21 +1,23 @@
 // Layout comum a todas as páginas. Sem regra de negócio.
-import { NAME, SITE, YEAR, SLOGAN } from "./config.mjs";
+import { NAME, SITE, YEAR, TAGLINE, SLOGAN, SUPPORT_URL, REPO_URL } from "./config.mjs";
+import { sprite, icon } from "./icons.mjs";
 
 export const AD = (n) => `<div class="ad-slot" data-slot="${n}"><!-- ANÚNCIO ${n} --></div>`;
 
-export const privBadge = `<p class="priv">🔒 Seus arquivos não saem do seu aparelho. A conversão acontece aqui no navegador.</p>`;
+export const privBadge = `<p class="priv">${icon("lock")} Seus arquivos não saem do seu aparelho. A conversão acontece aqui no navegador.</p>`;
 
 export const faq = (items) =>
   `<section class="faq"><h2>Perguntas frequentes</h2>${items
     .map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`)
     .join("")}</section>`;
 
-export function layout({ path, title, desc, body, ld }) {
+export function layout({ path, title, desc, body, ld, hero }) {
   const noindex = SITE ? "" : '<meta name="robots" content="noindex,nofollow">';
   const canonical = SITE ? `<link rel="canonical" href="${SITE + path}">` : "";
   return `<!doctype html>
 <html lang="pt-BR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark"><meta name="theme-color" content="#1E1A16">
 <title>${title} | ${NAME}</title>
 <meta name="description" content="${desc}">
 ${noindex}${canonical}
@@ -25,11 +27,12 @@ ${noindex}${canonical}
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ""}
 <!-- ADS-HEAD: script da rede de anúncios entra aqui -->
 </head><body>
-<header class="top"><div class="wrap"><a class="logo" href="/"><img src="/favicon.svg" alt="" width="32" height="32">${NAME}</a><nav><a href="/#ferramentas">Ferramentas</a><a href="/sobre/">Sobre</a></nav></div></header>
-<main class="wrap">
+${sprite}
+<header class="top"><div class="wrap"><a class="logo" href="/"><img src="/favicon.svg" alt="" width="40" height="40">${NAME}</a><nav aria-label="Principal"><a href="/#imagem">Imagem</a><a href="/gerador-qr-code/">QR Code</a><a href="/sobre/">Sobre</a></nav><a class="support" href="${SUPPORT_URL}" rel="noopener">${icon("heart")}<span>Apoie o projeto</span></a></div></header>
+${hero || ""}<main class="wrap">
 ${body}
 </main>
-<footer class="wrap"><a href="/privacidade/">Privacidade</a><a href="/sobre/">Sobre</a><a href="/contato/">Contato</a><p>© ${YEAR} ${NAME}: ${SLOGAN}. Seus arquivos são processados no seu aparelho.</p></footer>
+<footer class="foot"><div class="wrap foot-in"><div class="foot-brand"><a class="logo" href="/"><img src="/favicon.svg" alt="" width="36" height="36">${NAME}</a><p class="foot-tag">${TAGLINE}.</p><p>${SLOGAN}.</p></div><div><b>Ferramentas</b><a href="/#imagem">Imagem</a><a href="/gerador-qr-code/">QR Code</a></div><div><b>Projeto</b><a href="/sobre/">Sobre</a><a href="/contato/">Contato</a><a href="/privacidade/">Privacidade</a></div><div><b>Apoie</b><a href="${SUPPORT_URL}" rel="noopener">Buy Me a Coffee</a><a href="${REPO_URL}" rel="noopener">GitHub</a></div></div><p class="wrap foot-copy">© ${YEAR} ${NAME}. Seus arquivos são processados no seu aparelho.</p></footer>
 <script src="/app.js"></script>
 </body></html>`;
 }

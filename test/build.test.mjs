@@ -43,10 +43,10 @@ test("atributo hidden continua escondendo botões (regressão)", () => {
   assert.match(read("style.css"), /\[hidden\]\{display:none!important\}/);
 });
 
-test("app.js é JavaScript válido e expõe as três ferramentas", () => {
+test("app.js é JavaScript válido e expõe as ferramentas e a busca", () => {
   const code = read("app.js");
   new vm.Script(code); // lança erro se houver sintaxe inválida
-  for (const fn of ["initConverter", "initCompress", "initQR"]) assert.ok(code.includes(`window.${fn}`), fn);
+  for (const fn of ["initConverter", "initCompress", "initQR", "initSearch"]) assert.ok(code.includes(`window.${fn}`), fn);
 });
 
 test("sem domínio configurado o site sai com noindex e robots fechado", () => {
@@ -59,4 +59,18 @@ test("cada página de ferramenta tem os dois espaços de anúncio", () => {
     const c = read(`${t.slug}/index.html`);
     assert.ok(c.includes('data-slot="1"') && c.includes('data-slot="2"'), t.slug);
   }
+});
+
+test("tema segue o sistema (claro e escuro) e não usa branco puro (decisão do mantenedor)", () => {
+  const css = read("style.css");
+  assert.match(css, /prefers-color-scheme:dark/);
+  assert.doesNotMatch(css, /#fff\b(?!f)/i, "style.css não pode usar #fff");
+  assert.doesNotMatch(css, /#ffffff/i);
+});
+
+test("a página inicial tem a busca, o castor e as ferramentas de imagem", () => {
+  const c = read("index.html");
+  assert.match(c, /id="q"/);
+  assert.match(c, /id="imagem"/);
+  for (const t of tools) assert.ok(c.includes(`href="/${t.slug}/"`), t.slug);
 });

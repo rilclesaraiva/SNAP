@@ -119,8 +119,10 @@ Domínio ainda não existe: sem `SITE_URL`, o site sai com `noindex` e `robots.t
 - Anúncios pornográficos (17/12/2026): proibidos pelo mantenedor.
 
 ## Contexto atual
-- Redesign visual em andamento: o site atual foi considerado feio pelo mantenedor. Primeiro a
-  visão geral em SVG (artefato) para aprovação; nada de visual novo vai ao ar antes disso.
+- Novo visual aplicado e no ar (17/12/2026, aprovado pelo mantenedor) com o castor antigo (`src/core/icon.svg`).
+  Falta só o mascote: o mantenedor reprovou os castores de corpo inteiro (ficaram "feios") e quer só a cabeça,
+  melhorada. Qualquer castor novo passa antes pelo artefato "SNAP novo visual". PDF e calculadoras aparecem
+  como "Em breve" na home até existirem.
 - Foco: ferramentas de PDF, nesta ordem: juntar e dividir, comprimir, editar (texto,
   imagem, assinatura, destaque, girar, apagar páginas), imagem para PDF e PDF para JPG.
   Word para PDF só para documentos simples, depois.

@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Changed
+- Novo visual aprovado pelo mantenedor (castor antigo mantido por enquanto): tema claro e escuro que segue o sistema, sem branco puro; topo escuro com busca e faixa de obra; cartões por categoria com ícone; cabeçalho com "Apoie o projeto"; rodapé em colunas; páginas de ferramenta com ícone e trilha; Sobre com cartões. A busca da página inicial filtra as ferramentas.
 - QR Code: fundo branco em todos os formatos (o SVG saía transparente e parecia vazio), JPG como download principal e SVG quadrado, com largura e altura definidas (convertido, saía alongado).
 - Identidade: tagline "O parceiro de quem faz acontecer" e lema "Menos complicação, mais solução" na home, no rodapé e em Sobre.
 

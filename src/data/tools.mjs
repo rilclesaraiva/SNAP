@@ -1,4 +1,6 @@
-// Catálogo das ferramentas: tudo que descreve cada página. Sem HTML de ferramenta aqui.
+// Catálogo das ferramentas: tudo que descreve cada página.
+import { icon } from "../core/icons.mjs";
+
 const pairs = [
   ["PNG", "JPG", "image/jpeg", ".png,image/png"],
   ["JPG", "PNG", "image/png", ".jpg,.jpeg,image/jpeg"],
@@ -9,7 +11,7 @@ const pairs = [
   ["HEIC", "PNG", "image/png", ".heic,.heif,image/heic,image/heif"],
 ];
 
-export const tools = [
+const raw = [
   {
     slug: "heic-para-jpg", kind: "conv", src: "HEIC", dst: "JPG", target: "image/jpeg",
     accept: ".heic,.heif,image/heic,image/heif",
@@ -37,6 +39,10 @@ export const tools = [
   })),
 ];
 
+export const catOf = (t) => (t.kind === "qr" ? "qr" : "img");
+export const iconOf = (t) => (t.kind === "qr" ? "qr" : t.kind === "compress" ? "compress" : t.src === "HEIC" ? "photo" : "convert");
+export const tile = (name, cat, cls = "tile") => `<span class="${cls}" data-cat="${cat}">${icon(name)}</span>`;
+
 export const nameOf = (t) =>
   t.kind === "conv" ? `${t.src} para ${t.dst}` : t.kind === "compress" ? "Comprimir imagem" : "Gerador de QR Code";
 
@@ -44,7 +50,14 @@ export const blurb = (t) =>
   t.kind === "conv" ? `Converta ${t.src} em ${t.dst}` : t.kind === "compress" ? "Reduza o tamanho de fotos" : "Crie QR Codes em JPG, PNG ou SVG";
 
 export const toolCards = (list) =>
-  `<div class="tools">${list.map((x) => `<a href="/${x.slug}/"><b>${nameOf(x)}</b><span>${blurb(x)}</span></a>`).join("")}</div>`;
+  `<div class="tools">${list
+    .map((x) => `<a href="/${x.slug}/" data-k="${nameOf(x)} ${blurb(x)}">${tile(iconOf(x), catOf(x))}<b>${nameOf(x)}</b><span>${blurb(x)}</span></a>`)
+    .join("")}</div>`;
 
 export const others = (cur) =>
   `<section><h2>Outras ferramentas</h2>${toolCards(tools.filter((x) => x.slug !== cur).slice(0, 8))}</section>`;
+
+export const tools = raw.map((t) => ({
+  ...t, cat: catOf(t), icon: iconOf(t),
+  crumb: t.kind === "qr" ? "QR Code" : `<a href="/#imagem">Imagem</a> › ${nameOf(t)}`,
+}));
