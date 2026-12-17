@@ -22,6 +22,8 @@
 - CI: build, testes e publicação no Cloudflare a cada push na main.
 ### Changed
 ### Fixed
+- Resultados com nome de arquivo longo estouravam a largura do cartão no celular (Dividir PDF e outras).
+- Baixar um PDF no celular abria uma página de visualização em vez de baixar; agora o PDF é entregue como arquivo para download.
 - Imagem para PDF aparecia na seção de imagem; agora está em PDF, na ordem juntar, dividir, imagem para PDF, PDF para JPG.
 - Páginas de PDF: sem vão vazio no cartão quando ainda não há arquivos (listas e linhas de botões vazias não ocupam espaço).
 - QR Code: o preview deixava um vão enorme acima e abaixo do código (o SVG mantinha a altura de 512 px ou mais). Agora ele fica quadrado, com 240 px no máximo.
