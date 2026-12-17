@@ -88,7 +88,7 @@ window.initPdfSplit = function () {
   const thumbs = $("#thumbs"), rangesEl = $("#ranges"), addr = $("#addr"), merge1 = $("#merge1"), merge2 = $("#merge2"), count = $("#count");
   const pagesEl = $("#pages"), selbox = $("#selbox"), selall = $("#selall"), selnone = $("#selnone");
   const panes = { range: $("#pane-range"), pages: $("#pane-pages") }, tabBtns = document.querySelectorAll(".tabs button");
-  let file = null, pdfd = null, n = 0, gen = 0, batch = makeBatch(), tab = "range", ranges = [], sel = [], cells = [], io = null, queue = [], busy = false;
+  let file = null, pdfd = null, n = 0, gen = 0, batch = makeBatch(), tab = "pages", ranges = [], sel = [], cells = [], io = null, queue = [], busy = false;
   const pm = () => document.querySelector('input[name="pm"]:checked').value;
   const picking = () => tab === "pages" && pm() === "sel";
   const seq = (a, b) => { const o = []; for (let i = a; i <= b; i++) o.push(i); return o; };
@@ -208,7 +208,7 @@ window.initPdfSplit = function () {
       info.textContent = f.name + " · " + n + " página" + (n === 1 ? "" : "s") + " · " + fmtSize(f.size);
       ranges = [{ from: 1, to: n }]; sel = []; pagesEl.value = ""; merge1.checked = merge2.checked = false;
       document.querySelector('input[name="pm"][value="sel"]').checked = true;
-      drawRanges(); buildThumbs(); setTab("range");
+      drawRanges(); buildThumbs(); setTab("pages");
       opts.hidden = false; say(pdfd ? "" : "Não consegui carregar a visualização das páginas, mas dá para dividir normalmente.");
     } catch (e) { file = null; opts.hidden = true; say(e.message, true); }
   });

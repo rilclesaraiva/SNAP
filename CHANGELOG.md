@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Changed
+- Dividir PDF abre direto na aba Páginas, com Selecionar páginas marcado (a aba Intervalo vem depois).
 - Dividir PDF: na aba Páginas, "Selecionar páginas" agora vem marcado por padrão.
 - Dividir PDF refeito: mostra as miniaturas das páginas; aba Intervalo (vários intervalos, com opção de unir em um PDF) e aba Páginas (todas, uma por arquivo, ou só as que você tocar, com opção de unir).
 - Logo: o S da palavra SNAP foi redesenhado em formas retas e cantos arredondados, no mesmo estilo de N, A e P. O ícone quadrado deixou de aparecer no início e fica só como favicon e ícone de app.

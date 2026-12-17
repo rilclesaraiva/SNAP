@@ -22,18 +22,18 @@ const split = () => {
 <input id="file" type="file" accept="application/pdf,.pdf" hidden>
 <div id="opts" hidden><div id="info" class="note"></div>
 <div id="thumbs" class="thumbs" aria-label="Páginas do PDF"></div>
-<div class="tabs" role="tablist"><button type="button" role="tab" data-m="range" aria-selected="true">Intervalo</button><button type="button" role="tab" data-m="pages" aria-selected="false">Páginas</button></div>
-<div id="pane-range"><div id="ranges"></div>
+<div class="tabs" role="tablist"><button type="button" role="tab" data-m="pages" aria-selected="true">Páginas</button><button type="button" role="tab" data-m="range" aria-selected="false">Intervalo</button></div>
+<div id="pane-range" hidden><div id="ranges"></div>
 <div class="row"><button id="addr" type="button" class="btn sec sm">+ Adicionar intervalo</button></div>
 <div class="row"><label><input id="merge1" type="checkbox"> Unir todos os intervalos em um único PDF</label></div></div>
-<div id="pane-pages" hidden><div class="row"><label><input type="radio" name="pm" value="sel" checked> Selecionar páginas</label></div>
+<div id="pane-pages"><div class="row"><label><input type="radio" name="pm" value="sel" checked> Selecionar páginas</label></div>
 <div class="row"><label><input type="radio" name="pm" value="all"> Extrair todas as páginas (um PDF por página)</label></div>
 <div id="selbox"><div class="row"><label for="pages">Páginas <input id="pages" type="text" inputmode="numeric" placeholder="Toque nas páginas ou digite 1-3, 5" style="width:240px"></label><button id="selall" type="button" class="btn sec sm">Todas</button><button id="selnone" type="button" class="btn sec sm">Limpar</button></div>
 <div class="row"><label><input id="merge2" type="checkbox"> Unir as páginas selecionadas em um único PDF</label></div></div></div>
 <p id="count" class="note" role="status"></p>
 <div class="row"><button id="go" class="btn">Dividir PDF</button></div></div>
 <p id="msg" class="note" role="status"></p><div id="res" class="list"></div><div class="row"><button id="all" class="btn sec" hidden>Baixar todos</button></div></div>${privBadge}`;
-  const steps = `<ol><li>Escolha o PDF. As páginas aparecem para você conferir.</li><li>Em Intervalo, defina de que página até que página cada arquivo vai ter, e use “Adicionar intervalo” para criar vários. Em Páginas, extraia todas (um arquivo por página) ou toque nas que quer.</li><li>Se preferir um arquivo só, marque a opção de unir. Toque em Dividir PDF e baixe.</li></ol>`;
+  const steps = `<ol><li>Escolha o PDF. As páginas aparecem para você conferir.</li><li>Em Páginas, toque nas que quer (ou extraia todas, um arquivo por página). Em Intervalo, defina de que página até que página cada arquivo vai ter, e use “Adicionar intervalo” para criar vários.</li><li>Se preferir um arquivo só, marque a opção de unir. Toque em Dividir PDF e baixe.</li></ol>`;
   const faqs = [
     ["Meus PDFs são enviados para algum servidor?", "Não. A divisão é feita no seu navegador e o arquivo não sai do seu aparelho."],
     ["Posso mudar a ordem das páginas?", "Sim. Em Páginas, escolha Selecionar páginas e digite na ordem que quiser, por exemplo 3, 1, 2. Se marcar para unir, o PDF sai nessa ordem."],
