@@ -22,13 +22,11 @@ direção do mantenedor humano, um jeito de trabalhar chamado *vibe coding*.
 Cuidamos para que isso não vire "lixo de IA":
 
 - **O mantenedor decide, a IA executa.** Toda funcionalidade nasce de uma
-  necessidade real, e cada versão é testada pelo mantenedor antes da rodada seguinte.
+  necessidade real, e o mantenedor confere o resultado no site antes da rodada seguinte.
 - **Regras escritas que a IA precisa seguir.** O [`CLAUDE.md`](CLAUDE.md) define a
   arquitetura, os limites e o processo, e é atualizado a cada decisão.
 - **Testes e builds automáticos.** Toda mudança passa pelo GitHub Actions,
-  e teste falhando significa nenhuma versão publicada.
-- **Nada é publicado sem aprovação.** Nenhuma versão sai sem a aprovação
-  explícita do mantenedor.
+  e teste falhando significa que o site não é publicado.
 - **Changelog honesto.** O [`CHANGELOG.md`](CHANGELOG.md) diz o que mudou,
   inclusive o que ainda está quebrado.
 

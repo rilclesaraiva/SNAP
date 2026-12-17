@@ -8,7 +8,7 @@ mesmo commit. Segue o documento de estrutura de 20/11/2026.
 SNAP — site de ferramentas de conversão que rodam no navegador (imagem, QR Code e, em
 seguida, PDF), grátis e sem cadastro, mantido com anúncios. Mascote: um castor de capacete.
 - Tipo: público · Público-alvo: regional: Brasil (português)
-- Nome nos arquivos: `snap` (ex: snap_v0.1.0.zip; título da Release: "SNAP v0.1.0")
+- Nome nos arquivos: `snap`
 
 ## Mantenedor
 - Nome: rilclesaraiva (usuário do GitHub) · Contato: saraivarilcle@gmail.com
@@ -19,10 +19,8 @@ seguida, PDF), grátis e sem cadastro, mantido com anúncios. Mascote: um castor
 - Stack: Web estática (Node 22 só para gerar o site; sem dependências npm)
 - Build: `npm run build` (gera `dist/`) · Testes: `npm test`
 - Mapa: core → `src/core` · data → `src/data` · features → `src/features` · entrada → `src/build.mjs`
-- Versão: `version` em `package.json` · lida no CI por `VERSION_CMD`
-- Versionamento: SemVer (regra; o número é calculado pelo [Unreleased], nunca escolhido)
-- Release: o CI publica `dist/` no Cloudflare (Workers com assets estáticos, `wrangler.jsonc`, Worker `snap`) e cria a Release com `snap_vX.Y.Z.zip`
-- Prévia: todo push na main sobe uma versão sem promover e posta o link no commit
+- Versão: `version` em `package.json`, só para nomear o build do CI. Não há releases: é um site, não um app.
+- Publicação: todo push na main com testes verdes é publicado pelo CI no Cloudflare (Workers com assets estáticos, `wrangler.jsonc`, Worker `snap`). Sem os secrets, o CI só testa.
 - Ícone: `src/core/icon.svg` (castor), só muda se o mantenedor pedir
 - Atualizações: não (site; é sempre a última versão)
 - Ajustes/Sobre de app: não se aplica (site). A página Sobre fica em `src/features/pages`.
@@ -56,7 +54,7 @@ Domínio ainda não existe: sem `SITE_URL`, o site sai com `noindex` e `robots.t
 - Antes de dizer que terminou: reler a mensagem original do mantenedor e conferir
   item por item. O que ficar pendente vai para *Contexto atual* (ou vira issue).
 - Uma tarefa por vez, mudanças pequenas. Não refatorar fora do escopo.
-- Tudo direto na `main`: sem branches e sem PR. Cada push gera o build para vistoria.
+- Tudo direto na `main`: sem branches e sem PR. Cada push passa no CI e, com os secrets, é publicado.
 - Rodar build e testes antes do push. Se a sessão não consegue rodar algo, o CI é a
   única prova, e a IA diz isso em vez de afirmar que testou.
 - Só dizer que terminou quando o CI daquele commit passar no GitHub. CI vermelho é
@@ -69,19 +67,14 @@ Domínio ainda não existe: sem `SITE_URL`, o site sai com `noindex` e `robots.t
 - Bloqueio de segurança do ambiente nunca é contornado: o passo vai para o CI ou
   para o mantenedor.
 
-## Release (regra absoluta)
-- Só com confirmação explícita do mantenedor citando a versão
-  ("confirmo release v0.1.0"), na conversa. "Ok", "beleza" ou silêncio não contam.
-- A versão é calculada pelo [Unreleased]: só Fixed/Security → PATCH; Added,
-  Changed ou Deprecated → MINOR; quebra de compatibilidade → MAJOR.
-- Passos após a confirmação: (1) revisão com contexto limpo (subagente lê só este
-  arquivo e o diff desde o último release). (2) mover [Unreleased] para
-  `## [X.Y.Z] - data`. (3) se o CHANGELOG.md passar de 300 linhas, arquivar as versões
-  anteriores em `changelog/` (seção 5.1 do documento). (4) subir `version` em
-  `package.json`. (5) commit `chore(release): vX.Y.Z` na main.
-- A IA nunca cria tag nem Release: o commit de release basta, e o CI cria a tag,
-  publica no Cloudflare e cria a Release. Sem os secrets do Cloudflare, o CI barra.
-- Entre a vistoria e o commit de release, só mudam versão e CHANGELOG.
+## Publicação (sem releases)
+- O site é publicado a cada push na `main` com CI verde. Não há GitHub Release, tag,
+  aumento de versão nem "confirmo release": o fluxo de release do documento de estrutura
+  é para apps, e nenhum app será lançado (decisão do mantenedor, 17/12/2026).
+- Se o site passar a ter tráfego real, propor prévia e confirmação antes de publicar,
+  só com pedido do mantenedor.
+- Registrar mudanças em [Unreleased] continua valendo; o CHANGELOG só ganha versões
+  numeradas se algum dia houver release.
 
 ## Segredos
 - Nunca commitar chaves, tokens ou .env.
@@ -105,6 +98,7 @@ Domínio ainda não existe: sem `SITE_URL`, o site sai com `noindex` e `robots.t
 ## Decisões recusadas (não propor de novo sem o mantenedor pedir)
 - Servidor para converter Word em PDF (17/12/2026): custo. Só depois que os anúncios pagarem.
 - GitHub Pages (17/12/2026): o site roda no Cloudflare.
+- Fluxo de Release do documento (tag, GitHub Release, "confirmo release") (17/12/2026): é um site, não um app; publica a cada push.
 - Anúncios pornográficos (17/12/2026): proibidos pelo mantenedor.
 
 ## Contexto atual

@@ -1,29 +1,23 @@
-# Workflow do "Estrutura Universal para Vibe Coding" (seção 7), stack Web/Node.
-# Todo push na main: build + testes, build para vistoria (artefato) e prévia no Cloudflare.
-# Versão nova com seção no CHANGELOG: o CI cria a tag, publica no Cloudflare e cria a Release.
+# Workflow do "Estrutura Universal para Vibe Coding" (seção 7), stack Web/Node,
+# simplificado para site: sem Release nem tag. Todo push na main roda build + testes
+# e, com os secrets do Cloudflare cadastrados, publica o site.
 name: CI
 
 on:
   push:
     branches: [main]
-    tags: ['v*']   # reserva: uma tag criada à mão também publica
 
 permissions:
-  contents: write   # o CI cria a tag, a Release e o comentário de erro no commit
+  contents: write   # o CI posta o comentário de erro no commit
 
 env:
   # ── Projeto ──
-  APP_NAME: SNAP
   APP_SLUG: snap
   # ── Stack Web/Node (seção 7.3) ──
   VERSION_CMD: node -p "require('./package.json').version"
   TEST_CMD: npm run build && npm test && (cd dist && zip -qr ../site.zip .)
   TEST_ARTIFACTS: site.zip
-  RELEASE_CMD: npm run build && (cd dist && zip -qr ../site.zip .)
-  ARTIFACTS: |
-    site.zip
   # ── Publicação no Cloudflare (Workers com assets estáticos) ──
-  REQUIRE_DEPLOY: 'true'   # sem os secrets, o release é barrado
   CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
   CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
   # Quando houver domínio próprio: criar a variável SITE_URL em Settings > Variables.
@@ -43,6 +37,16 @@ jobs:
           set -o pipefail
           eval "$TEST_CMD" 2>&1 | tee build.log
 
+      - name: Publicar no Cloudflare (pulado se não houver secrets)
+        shell: bash
+        run: |
+          set -o pipefail
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::warning::Secrets do Cloudflare ausentes: site testado, mas não publicado."
+            exit 0
+          fi
+          npx --yes wrangler@4 deploy 2>&1 | tee -a build.log
+
       - name: Postar o erro no commit (só se falhar)
         if: failure()
         env: { GH_TOKEN: '${{ github.token }}' }
@@ -51,14 +55,14 @@ jobs:
           {
             echo "### ❌ Build falhou (execução ${{ github.run_id }})"
             echo; echo "**Erros:**"; echo '```'
-            grep -E "not ok|Error|error:|ERR_|FAIL" -A6 build.log | head -n 120 || true
+            grep -E "not ok|Error|error:|ERR_|FAIL|ERROR" -A6 build.log | head -n 120 || true
             echo '```'; echo; echo "**Fim do log:**"; echo '```'
             tail -n 80 build.log || true
             echo '```'
           } > comment.md
           gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/comments" -F body=@comment.md
 
-      - name: Nomear build para vistoria   # snap_v0.1.0-build12.zip
+      - name: Nomear build   # snap_v0.0.0-build12.zip
         id: n
         run: |
           N="${APP_SLUG}_v$(eval "$VERSION_CMD")-build${GITHUB_RUN_NUMBER}"; mkdir -p out
@@ -73,75 +77,4 @@ jobs:
         with:
           name: ${{ steps.n.outputs.name }}
           path: out/*
-          if-no-files-found: error   # build verde sem arquivo para vistoria é erro
-
-      # Prévia para vistoria: sobe uma versão sem promover à produção e posta o link
-      # no commit. Pulada sem secrets; não derruba o CI (na 1ª vez o Worker ainda não existe).
-      - name: Prévia no Cloudflare (pulada se não houver secrets)
-        if: github.ref_type == 'branch' && env.CLOUDFLARE_API_TOKEN != ''
-        continue-on-error: true
-        env: { GH_TOKEN: '${{ github.token }}' }
-        shell: bash
-        run: |
-          set -o pipefail
-          npx --yes wrangler@4 versions upload 2>&1 | tee preview.log
-          U="$(grep -oE 'https://[A-Za-z0-9.-]+\.workers\.dev' preview.log | head -n1 || true)"
-          [ -n "$U" ] && gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/comments" -f body="### 👀 Prévia para vistoria (CI ${{ github.run_number }}): $U"
-          exit 0
-
-  release:
-    needs: ci
-    runs-on: ubuntu-latest
-    concurrency: release   # duas execuções nunca publicam a mesma versão ao mesmo tempo
-    steps:
-      - uses: actions/checkout@v6
-
-      - name: Decidir se publica
-        id: v
-        shell: bash
-        run: |
-          V="$(eval "$VERSION_CMD")"
-          [ -n "$V" ] || { echo "VERSION_CMD não retornou a versão"; exit 1; }
-          if [ "$GITHUB_REF_TYPE" = tag ]; then
-            [ "${GITHUB_REF_NAME#v}" = "$V" ] || { echo "Tag $GITHUB_REF_NAME difere da versão $V"; exit 1; }
-          elif git ls-remote --exit-code --tags origin "refs/tags/v$V" >/dev/null; then
-            echo "v$V já publicada: nada a fazer."; echo "publish=false" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          # Comparação literal ("1.2.0" não casa com "1x2y0"); para no próximo "## [".
-          awk -v v="$V" 'index($0, "## [" v "]") == 1 {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notes.md
-          if [ ! -s notes.md ]; then
-            [ "$GITHUB_REF_TYPE" = tag ] && { echo "v$V não está no CHANGELOG"; exit 1; }
-            echo "::warning::v$V não tem seção no CHANGELOG: nada publicado."
-            echo "publish=false" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          echo "version=$V" >> "$GITHUB_OUTPUT"; echo "publish=true" >> "$GITHUB_OUTPUT"
-
-      - name: Build e nomes públicos   # snap_v0.1.0.zip
-        if: steps.v.outputs.publish == 'true'
-        run: |
-          eval "$RELEASE_CMD"
-          N="${APP_SLUG}_v${{ steps.v.outputs.version }}"; mkdir -p out
-          for f in $ARTIFACTS; do
-            [ -f "$f" ] || continue; b="$(basename "$f")"
-            case "$b" in *.tar.gz) e=.tar.gz;; *.*) e=".${b##*.}";; *) e=;; esac
-            [ ! -e "out/$N$e" ] || { echo "Dois artefatos com a extensão '$e': ajuste ARTIFACTS"; exit 1; }
-            cp "$f" "out/$N$e"
-          done
-
-      - name: Publicar no Cloudflare
-        if: steps.v.outputs.publish == 'true'
-        run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
-            [ "$REQUIRE_DEPLOY" = true ] && { echo "Secrets do Cloudflare ausentes: release barrado."; exit 1; }
-            exit 0
-          fi
-          npx --yes wrangler@4 deploy
-
-      - uses: softprops/action-gh-release@v3   # cria a tag vX.Y.Z neste commit e publica
-        if: steps.v.outputs.publish == 'true'
-        with:
-          tag_name: v${{ steps.v.outputs.version }}            # a tag não aceita espaço
-          name: ${{ env.APP_NAME }} v${{ steps.v.outputs.version }}   # título público
-          target_commitish: ${{ github.sha }}
-          body_path: notes.md
-          files: out/*
+          if-no-files-found: error
