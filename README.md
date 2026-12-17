@@ -1,4 +1,4 @@
-# SNAP 🦫
+# SNAP
 
 Ferramentas simples de conversão, grátis e sem cadastro, que funcionam no seu navegador. Fácil como um estalar de dedos.
 
