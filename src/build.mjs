@@ -2,7 +2,7 @@
 import { mkdirSync, writeFileSync, readFileSync, copyFileSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { SITE } from "./core/config.mjs";
+import { SITE, NAME, TAGLINE } from "./core/config.mjs";
 import { tools } from "./data/tools.mjs";
 import { render as renderConvert } from "./features/convert/page.mjs";
 import { render as renderCompress } from "./features/compress/page.mjs";
@@ -25,6 +25,23 @@ export function build(out = "dist") {
 
   write("style.css", read("core/style.css"));
   write("favicon.svg", read("core/icon.svg"));
+
+  // App instalável (adicionar à tela / APK via PWA): manifesto e ícones PNG. Sem service worker, sem uso offline.
+  write("manifest.webmanifest", JSON.stringify({
+    name: NAME, short_name: NAME, description: TAGLINE, lang: "pt-BR", start_url: "/", scope: "/", display: "standalone",
+    background_color: "#1E1A16", theme_color: "#1E1A16",
+    icons: [
+      { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+    ],
+  }, null, 2));
+  for (const f of ["icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"]) {
+    const dest = join(out, f);
+    mkdirSync(dirname(dest), { recursive: true });
+    copyFileSync(join(here, "core/app", f), dest);
+    written.push(f);
+  }
 
   // app.js: auxiliares do core + o client.js de cada feature, num único escopo.
   const clients = ["core/client.js", "features/convert/client.js", "features/compress/client.js", "features/qr/client.js"];

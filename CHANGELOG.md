@@ -11,6 +11,7 @@
 - Identidade: tagline "O parceiro de quem faz acontecer" e lema "Menos complicação, mais solução" na home, no rodapé e em Sobre.
 
 ### Added
+- Site instalável: manifesto (nome SNAP), ícones PNG de app (incluindo o recortável do Android) e ícone da tela inicial do iPhone. "Adicionar à tela" passa a mostrar SNAP com o ícone novo. Sem service worker: não há uso offline.
 - Estrutura inicial do projeto: `CLAUDE.md`, CI, licença GPL-3.0 e README.
 - Site com nome SNAP.
 - Ferramentas de imagem que rodam no navegador: HEIC para JPG, comprimir imagem, gerador de QR Code e conversões PNG, JPG, WebP e HEIC para PNG.

@@ -77,3 +77,13 @@ test("a página inicial tem a busca, a marca SNAP (sem castor) e as ferramentas 
   assert.match(c, /id="imagem"/);
   for (const t of tools) assert.ok(c.includes(`href="/${t.slug}/"`), t.slug);
 });
+
+test("manifesto do app: nome SNAP, ícones existem e as páginas apontam para ele", () => {
+  const m = JSON.parse(read("manifest.webmanifest"));
+  assert.equal(m.name, "SNAP");
+  assert.equal(m.display, "standalone");
+  for (const i of m.icons) assert.ok(files.includes(i.src.slice(1)), i.src);
+  assert.ok(m.icons.some((i) => i.purpose === "maskable"));
+  assert.ok(files.includes("apple-touch-icon.png"));
+  for (const f of html) assert.match(read(f), /rel="manifest" href="\/manifest\.webmanifest"/, f);
+});

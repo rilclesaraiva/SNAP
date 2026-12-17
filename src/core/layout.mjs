@@ -23,6 +23,9 @@ export function layout({ path, title, desc, body, ld, hero }) {
 ${noindex}${canonical}
 <meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:type" content="website">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="${NAME}">
 <link rel="stylesheet" href="/style.css">
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ""}
 <!-- ADS-HEAD: script da rede de anúncios entra aqui -->
