@@ -21,15 +21,23 @@ const split = () => {
   const widget = `<div class="card"><div id="drop" class="drop" tabindex="0" role="button"><strong>Escolha ou arraste um PDF</strong><small>Um arquivo por vez</small></div>
 <input id="file" type="file" accept="application/pdf,.pdf" hidden>
 <div id="opts" hidden><div id="info" class="note"></div>
-<div class="row"><label><input type="radio" name="mode" value="range" checked> Extrair páginas</label><label><input type="radio" name="mode" value="each"> Separar cada página</label></div>
-<div class="row" id="rangebox"><label for="range">Páginas <input id="range" type="text" inputmode="numeric" placeholder="Ex.: 1-3, 5, 8-10" style="width:210px"></label></div>
-<div class="row"><button id="go" class="btn">Dividir</button></div></div>
+<div id="thumbs" class="thumbs" aria-label="Páginas do PDF"></div>
+<div class="tabs" role="tablist"><button type="button" role="tab" data-m="range" aria-selected="true">Intervalo</button><button type="button" role="tab" data-m="pages" aria-selected="false">Páginas</button></div>
+<div id="pane-range"><div id="ranges"></div>
+<div class="row"><button id="addr" type="button" class="btn sec sm">+ Adicionar intervalo</button></div>
+<div class="row"><label><input id="merge1" type="checkbox"> Unir todos os intervalos em um único PDF</label></div></div>
+<div id="pane-pages" hidden><div class="row"><label><input type="radio" name="pm" value="all" checked> Extrair todas as páginas (um PDF por página)</label></div>
+<div class="row"><label><input type="radio" name="pm" value="sel"> Selecionar páginas</label></div>
+<div id="selbox" hidden><div class="row"><label for="pages">Páginas <input id="pages" type="text" inputmode="numeric" placeholder="Toque nas páginas ou digite 1-3, 5" style="width:240px"></label><button id="selall" type="button" class="btn sec sm">Todas</button><button id="selnone" type="button" class="btn sec sm">Limpar</button></div>
+<div class="row"><label><input id="merge2" type="checkbox"> Unir as páginas selecionadas em um único PDF</label></div></div></div>
+<p id="count" class="note" role="status"></p>
+<div class="row"><button id="go" class="btn">Dividir PDF</button></div></div>
 <p id="msg" class="note" role="status"></p><div id="res" class="list"></div><div class="row"><button id="all" class="btn sec" hidden>Baixar todos</button></div></div>${privBadge}`;
-  const steps = `<ol><li>Escolha o PDF.</li><li>Em Extrair páginas, digite as páginas que quer (por exemplo 1-3, 5, 8-10) e baixe um PDF só com elas. Em Separar cada página, você recebe um arquivo por página.</li><li>Baixe o resultado.</li></ol>`;
+  const steps = `<ol><li>Escolha o PDF. As páginas aparecem para você conferir.</li><li>Em Intervalo, defina de que página até que página cada arquivo vai ter, e use “Adicionar intervalo” para criar vários. Em Páginas, extraia todas (um arquivo por página) ou toque nas que quer.</li><li>Se preferir um arquivo só, marque a opção de unir. Toque em Dividir PDF e baixe.</li></ol>`;
   const faqs = [
     ["Meus PDFs são enviados para algum servidor?", "Não. A divisão é feita no seu navegador e o arquivo não sai do seu aparelho."],
-    ["Posso mudar a ordem das páginas?", "Sim, em Extrair páginas a ordem que você digitar é a ordem do resultado. Por exemplo, 3, 1, 2."],
-    ["Por que o navegador pede para baixar vários arquivos?", "Ao separar cada página são gerados vários PDFs. Alguns navegadores pedem permissão para baixar mais de um arquivo de uma vez."],
+    ["Posso mudar a ordem das páginas?", "Sim. Em Páginas, escolha Selecionar páginas e digite na ordem que quiser, por exemplo 3, 1, 2. Se marcar para unir, o PDF sai nessa ordem."],
+    ["Por que o navegador pede para baixar vários arquivos?", "Quando a divisão gera vários PDFs, alguns navegadores pedem permissão para baixar mais de um arquivo de uma vez. Use Baixar todos ou marque a opção de unir em um PDF só."],
   ];
   return { widget, steps, faqs, init: "initPdfSplit();" };
 };

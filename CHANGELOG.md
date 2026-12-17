@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Changed
+- Dividir PDF refeito: mostra as miniaturas das páginas; aba Intervalo (vários intervalos, com opção de unir em um PDF) e aba Páginas (todas, uma por arquivo, ou só as que você tocar, com opção de unir).
 - Logo: o S da palavra SNAP foi redesenhado em formas retas e cantos arredondados, no mesmo estilo de N, A e P. O ícone quadrado deixou de aparecer no início e fica só como favicon e ícone de app.
 - Início: busca e "Mais usadas" removidas (poucas ferramentas, o menu e os cartões já bastam).
 - Castor removido do site: o ícone (favicon), o logo do topo e do rodapé e o início passam a usar a palavra SNAP.

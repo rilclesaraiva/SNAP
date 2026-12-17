@@ -85,48 +85,154 @@ window.initPdfMerge = function () {
 
 window.initPdfSplit = function () {
   const drop = $("#drop"), input = $("#file"), opts = $("#opts"), info = $("#info"), go = $("#go"), msg = $("#msg"), res = $("#res"), all = $("#all");
-  const range = $("#range"), rangebox = $("#rangebox");
-  let doc = null, file = null, batch = makeBatch();
+  const thumbs = $("#thumbs"), rangesEl = $("#ranges"), addr = $("#addr"), merge1 = $("#merge1"), merge2 = $("#merge2"), count = $("#count");
+  const pagesEl = $("#pages"), selbox = $("#selbox"), selall = $("#selall"), selnone = $("#selnone");
+  const panes = { range: $("#pane-range"), pages: $("#pane-pages") }, tabBtns = document.querySelectorAll(".tabs button");
+  let file = null, pdfd = null, n = 0, gen = 0, batch = makeBatch(), tab = "range", ranges = [], sel = [], cells = [], io = null, queue = [], busy = false;
+  const pm = () => document.querySelector('input[name="pm"]:checked').value;
+  const picking = () => tab === "pages" && pm() === "sel";
+  const seq = (a, b) => { const o = []; for (let i = a; i <= b; i++) o.push(i); return o; };
   function say(t, err) { msg.textContent = t || ""; msg.className = "note" + (err ? " err" : ""); }
-  const mode = () => document.querySelector('input[name="mode"]:checked').value;
-  document.querySelectorAll('input[name="mode"]').forEach((r) => r.addEventListener("change", () => { rangebox.hidden = mode() !== "range"; }));
+  function fmtSel(a) {
+    const out = [];
+    for (let i = 0; i < a.length;) { let j = i; while (j + 1 < a.length && a[j + 1] === a[j] + 1) j++; out.push(j > i ? (a[i] + 1) + "-" + (a[j] + 1) : String(a[i] + 1)); i = j + 1; }
+    return out.join(", ");
+  }
+  function unique(files) {
+    const seen = {};
+    return files.map((f) => { const k = seen[f.name] = (seen[f.name] || 0) + 1; return k === 1 ? f : { ...f, name: f.name.replace(/\.pdf$/, "-" + k + ".pdf") }; });
+  }
+  // O que vai ser gerado, conforme a aba e as opções. Devolve { files:[{name, idx}] } ou { error }.
+  function plan() {
+    const base = baseName(file.name);
+    if (tab === "range") {
+      for (let i = 0; i < ranges.length; i++) {
+        const r = ranges[i];
+        if (!(Number.isInteger(r.from) && Number.isInteger(r.to) && r.from >= 1 && r.to <= n && r.from <= r.to)) return { error: "Confira o intervalo " + (i + 1) + ": use páginas de 1 a " + n + ", da menor para a maior." };
+      }
+      const parts = ranges.map((r) => ({ idx: seq(r.from - 1, r.to - 1), tag: r.from === r.to ? "pagina-" + r.from : "paginas-" + r.from + "-" + r.to }));
+      if (merge1.checked && parts.length > 1) return { files: [{ name: base + "-intervalos.pdf", idx: parts.flatMap((p) => p.idx) }] };
+      return { files: unique(parts.map((p) => ({ name: base + "-" + p.tag + ".pdf", idx: p.idx }))) };
+    }
+    if (pm() === "all") return { files: seq(0, n - 1).map((i) => ({ name: base + "-pagina-" + (i + 1) + ".pdf", idx: [i] })) };
+    if (!sel.length) return { error: "Toque nas páginas que quer extrair." };
+    if (merge2.checked && sel.length > 1) return { files: [{ name: base + "-paginas.pdf", idx: sel.slice() }] };
+    return { files: sel.map((i) => ({ name: base + "-pagina-" + (i + 1) + ".pdf", idx: [i] })) };
+  }
+  function refresh() {
+    const p = plan();
+    count.className = "note" + (p.error ? " err" : "");
+    count.textContent = p.error || (p.files.length === 1 ? "1 PDF será criado." : p.files.length + " PDFs serão criados.");
+    go.disabled = !!p.error;
+    const used = new Set();
+    if (tab === "range") ranges.forEach((r) => { if (Number.isInteger(r.from) && Number.isInteger(r.to)) for (let i = r.from; i <= r.to; i++) used.add(i - 1); });
+    else if (pm() === "all") seq(0, n - 1).forEach((i) => used.add(i));
+    else sel.forEach((i) => used.add(i));
+    cells.forEach((c, i) => { c.classList.toggle("on", used.has(i)); c.setAttribute("aria-pressed", picking() ? String(used.has(i)) : "false"); });
+  }
+  function drawRanges() {
+    rangesEl.replaceChildren(...ranges.map((r, i) => {
+      const el = document.createElement("div"); el.className = "rng";
+      el.innerHTML = '<b></b><label>de <input type="number" inputmode="numeric" min="1"></label><label>até <input type="number" inputmode="numeric" min="1"></label>';
+      $("b", el).textContent = "Intervalo " + (i + 1);
+      const [a, b] = el.querySelectorAll("input");
+      a.max = b.max = n; a.value = r.from; b.value = r.to;
+      a.addEventListener("input", () => { r.from = a.value === "" ? NaN : +a.value; refresh(); });
+      b.addEventListener("input", () => { r.to = b.value === "" ? NaN : +b.value; refresh(); });
+      if (ranges.length > 1) el.append(smallBtn("✕", "Tirar o intervalo " + (i + 1), () => { ranges.splice(i, 1); drawRanges(); refresh(); }));
+      return el;
+    }));
+  }
+  function setTab(t) {
+    tab = t;
+    tabBtns.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.m === t)));
+    panes.range.hidden = t !== "range"; panes.pages.hidden = t !== "pages";
+    selbox.hidden = pm() !== "sel"; thumbs.classList.toggle("pick", picking()); refresh();
+  }
+  tabBtns.forEach((b) => b.addEventListener("click", () => setTab(b.dataset.m)));
+  document.querySelectorAll('input[name="pm"]').forEach((r) => r.addEventListener("change", () => setTab(tab)));
+  [merge1, merge2].forEach((c) => c.addEventListener("change", refresh));
+  addr.addEventListener("click", () => {
+    const last = ranges[ranges.length - 1];
+    ranges.push({ from: Math.min(n, last && Number.isInteger(last.to) ? last.to + 1 : 1), to: n }); drawRanges(); refresh();
+  });
+  function syncText() { pagesEl.value = fmtSel(sel); }
+  pagesEl.addEventListener("input", () => {
+    try { sel = pagesEl.value.trim() ? [...new Set(window.pdfParseRanges(pagesEl.value, n))] : []; refresh(); }
+    catch (e) { count.className = "note err"; count.textContent = e.message; go.disabled = true; }
+  });
+  selall.addEventListener("click", () => { sel = seq(0, n - 1); syncText(); refresh(); });
+  selnone.addEventListener("click", () => { sel = []; syncText(); refresh(); });
+
+  // Miniaturas: só desenha as que aparecem na tela (PDFs grandes não travam).
+  async function pump() {
+    if (busy) return; busy = true;
+    const my = gen;
+    while (queue.length && my === gen) {
+      const cv = queue.shift();
+      try {
+        const page = await pdfd.getPage(+cv.dataset.p + 1), v1 = page.getViewport({ scale: 1 });
+        const v = page.getViewport({ scale: (150 * Math.min(window.devicePixelRatio || 1, 2)) / v1.width });
+        cv.width = Math.round(v.width); cv.height = Math.round(v.height);
+        const ctx = cv.getContext("2d"); ctx.fillStyle = "#F7F5EE"; ctx.fillRect(0, 0, cv.width, cv.height);
+        await page.render({ canvasContext: ctx, viewport: v }).promise;
+      } catch (e) { /* miniatura falhou: o número da página continua aparecendo */ }
+    }
+    busy = false;
+  }
+  function buildThumbs() {
+    if (io) io.disconnect(); queue = []; cells = [];
+    thumbs.scrollTop = 0;
+    thumbs.replaceChildren(...seq(0, n - 1).map((i) => {
+      const c = document.createElement("button"); c.type = "button"; c.className = "th"; c.setAttribute("aria-label", "Página " + (i + 1));
+      c.innerHTML = '<canvas width="150" height="212"></canvas><span></span>'; $("span", c).textContent = i + 1;
+      c.addEventListener("click", () => {
+        if (!picking()) return;
+        const k = sel.indexOf(i); if (k >= 0) sel.splice(k, 1); else sel.push(i);
+        syncText(); refresh();
+      });
+      cells.push(c); return c;
+    }));
+    if (!pdfd || !("IntersectionObserver" in window)) return;
+    io = new IntersectionObserver((es) => { es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); queue.push($("canvas", e.target)); } }); pump(); }, { root: thumbs, rootMargin: "300px" });
+    cells.forEach((c, i) => { $("canvas", c).dataset.p = i; io.observe(c); });
+  }
+
   setupDrop(drop, input, async (files) => {
     const f = files[0]; if (!f) return;
     if (!/\.pdf$/i.test(f.name) && f.type !== "application/pdf") { say("“" + f.name + "” não é um PDF.", true); return; }
-    say("Lendo o arquivo…"); res.replaceChildren(); all.hidden = true;
+    say("Lendo o arquivo…"); res.replaceChildren(); all.hidden = true; gen++;
     try {
-      doc = await openPdf(f); file = f;
-      const n = doc.getPageCount();
+      const d = await openPdf(f); file = f; n = d.getPageCount(); pdfd = null;
+      try { const lib = await pdfJs(); pdfd = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise; } catch (e) { pdfd = null; }
       info.textContent = f.name + " · " + n + " página" + (n === 1 ? "" : "s") + " · " + fmtSize(f.size);
-      opts.hidden = false; say("");
-    } catch (e) { doc = null; opts.hidden = true; say(e.message, true); }
+      ranges = [{ from: 1, to: n }]; sel = []; pagesEl.value = ""; merge1.checked = merge2.checked = false;
+      document.querySelector('input[name="pm"][value="all"]').checked = true;
+      drawRanges(); buildThumbs(); setTab("range");
+      opts.hidden = false; say(pdfd ? "" : "Não consegui carregar a visualização das páginas, mas dá para dividir normalmente.");
+    } catch (e) { file = null; opts.hidden = true; say(e.message, true); }
   });
-  async function extract(indices) {
-    const { PDFDocument } = await pdfLib();
-    const out = await PDFDocument.create();
-    (await out.copyPages(doc, indices)).forEach((p) => out.addPage(p));
-    return pdfBlob(await out.save());
-  }
-  function addResult(name, blob, pages) {
-    const b = document.createElement("button"); b.className = "btn"; b.textContent = "Baixar"; b.onclick = () => download(blob, name);
-    res.append(pdfRow(name, pages + " página" + (pages === 1 ? "" : "s") + " · " + fmtSize(blob.size), [b]));
-  }
+
   go.addEventListener("click", async () => {
-    if (!doc) return;
-    go.disabled = true; res.replaceChildren(); all.hidden = true; say("Dividindo…");
+    if (!file) return;
+    const p = plan(); if (p.error) { say(p.error, true); return; }
+    go.disabled = true; res.replaceChildren(); all.hidden = true; batch = makeBatch();
     try {
-      const n = doc.getPageCount(), base = baseName(file.name);
-      if (mode() === "range") {
-        const idx = window.pdfParseRanges(range.value, n);
-        addResult(base + "-paginas.pdf", await extract(idx), idx.length); say("Pronto.");
-      } else {
-        const results = []; batch = makeBatch();
-        for (let i = 0; i < n; i++) { const name = base + "-pagina-" + (i + 1) + ".pdf"; const blob = await extract([i]); results.push({ name, blob }); }
-        results.forEach((r) => { addResult(r.name, r.blob, 1); batch.add(r.blob, r.name); });
-        all.hidden = n < 2; say("Pronto. " + n + " arquivos gerados.");
+      const { PDFDocument } = await pdfLib();
+      const src = await openPdf(file), out = [];
+      for (let k = 0; k < p.files.length; k++) {
+        say("Gerando " + (k + 1) + " de " + p.files.length + "…");
+        const doc = await PDFDocument.create();
+        (await doc.copyPages(src, p.files[k].idx)).forEach((pg) => doc.addPage(pg));
+        out.push({ name: p.files[k].name, pages: p.files[k].idx.length, blob: pdfBlob(await doc.save()) });
       }
+      out.forEach((r) => {
+        const b = document.createElement("button"); b.className = "btn"; b.textContent = "Baixar"; b.onclick = () => download(r.blob, r.name);
+        res.append(pdfRow(r.name, r.pages + " página" + (r.pages === 1 ? "" : "s") + " · " + fmtSize(r.blob.size), [b])); batch.add(r.blob, r.name);
+      });
+      all.hidden = out.length < 2; say("Pronto. " + (out.length === 1 ? "1 arquivo gerado." : out.length + " arquivos gerados."));
     } catch (e) { say(e.message || "Erro ao dividir.", true); }
-    go.disabled = false;
+    refresh();
   });
   all.addEventListener("click", () => batch.all());
 };
