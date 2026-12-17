@@ -46,7 +46,7 @@ test("atributo hidden continua escondendo botões (regressão)", () => {
 test("app.js é JavaScript válido e expõe as ferramentas e a busca", () => {
   const code = read("app.js");
   new vm.Script(code); // lança erro se houver sintaxe inválida
-  for (const fn of ["initConverter", "initCompress", "initQR", "initSearch"]) assert.ok(code.includes(`window.${fn}`), fn);
+  for (const fn of ["initConverter", "initCompress", "initQR"]) assert.ok(code.includes(`window.${fn}`), fn);
 });
 
 test("sem domínio configurado o site sai com noindex e robots fechado", () => {
@@ -70,7 +70,7 @@ test("tema segue o sistema (claro e escuro) e não usa branco puro (decisão do 
 
 test("a página inicial tem a busca, a marca SNAP (sem castor) e as ferramentas de imagem", () => {
   const c = read("index.html");
-  assert.match(c, /id="q"/);
+  assert.doesNotMatch(c, /id="q"/);
   assert.match(c, /aria-label="SNAP"/);
   assert.doesNotMatch(c, /castor/i);
   assert.doesNotMatch(read("favicon.svg"), /castor/i);

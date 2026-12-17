@@ -51,7 +51,7 @@ export const blurb = (t) =>
 
 export const toolCards = (list) =>
   `<div class="tools">${list
-    .map((x) => `<a href="/${x.slug}/" data-k="${nameOf(x)} ${blurb(x)}">${tile(iconOf(x), catOf(x))}<b>${nameOf(x)}</b><span>${blurb(x)}</span></a>`)
+    .map((x) => `<a href="/${x.slug}/">${tile(iconOf(x), catOf(x))}<b>${nameOf(x)}</b><span>${blurb(x)}</span></a>`)
     .join("")}</div>`;
 
 export const others = (cur) =>

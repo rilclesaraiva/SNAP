@@ -7,29 +7,21 @@ import { tools, toolCards, tile } from "../../data/tools.mjs";
 export function render() {
   const imgTools = tools.filter((t) => t.cat === "img");
   const qr = tools.find((t) => t.kind === "qr");
-  const quick = ["heic-para-jpg", "comprimir-imagem", "gerador-qr-code"].map((sl) => {
-    const t = tools.find((x) => x.slug === sl);
-    return `<a href="/${t.slug}/">${t.kind === "qr" ? "QR Code" : t.kind === "compress" ? "Comprimir imagem" : `${t.src} para ${t.dst}`}</a>`;
-  }).join("");
   const hero = `<section class="hero"><div class="wrap hero-in"><div class="hero-txt"><span class="badge">Grátis · sem cadastro · no seu navegador</span>
 <h1>${TAGLINE}</h1><p class="slogan">${SLOGAN}.</p>
-<form class="search" id="searchf" role="search"><label class="sr" for="q">Buscar ferramenta</label>${icon("search")}<input id="q" type="search" placeholder="O que você precisa resolver? Ex.: HEIC para JPG" autocomplete="off"><button class="btn" type="submit">Buscar</button></form>
-<p class="quick"><span>Mais usadas:</span>${quick}</p></div>
-<div class="hero-art"><img src="/favicon.svg" alt="${NAME}" width="240" height="240"><p class="privc">${icon("lock")} Seus arquivos não saem do aparelho</p></div></div></section><div class="haz" aria-hidden="true"></div>`;
+<p class="privc">${icon("lock")} Seus arquivos não saem do aparelho</p></div></div></section><div class="haz" aria-hidden="true"></div>`;
   const home = layout({
     path: "/",
     title: "Converta em um estalo: ferramentas grátis de imagem e QR Code",
     desc: "Converta HEIC para JPG, comprima imagens e crie QR Codes grátis. Tudo no navegador, sem cadastro e sem enviar arquivos.",
     hero,
-    body: `<p id="nosearch" class="nosearch" hidden>Nenhuma ferramenta com esse nome ainda. Veja as opções abaixo ou <a href="/contato/">sugira uma</a>.</p>
-${AD(1)}
-<section id="imagem" data-sec><h2 class="sec" data-cat="img">Ferramentas de imagem <small>convertem e comprimem no navegador</small></h2>${toolCards(imgTools)}</section>
-<section data-sec class="duo"><a class="big-card" href="/${qr.slug}/" data-k="Gerador de QR Code link texto JPG PNG SVG">${tile("qr", "qr", "tile big")}<span><b>Gerador de QR Code</b><span>Link ou texto para JPG, PNG ou SVG, sempre com fundo branco.</span></span></a>
-<div class="big-card soon" data-k="Calculadoras rescisão férias 13º salário PDF juntar dividir comprimir editar">${tile("pdf", "pdf", "tile big")}<span><b>PDF e calculadoras <em>Em breve</em></b><span>Juntar, dividir, comprimir e editar PDF, e contas de rescisão, férias e 13º salário.</span></span></div></section>
+    body: `${AD(1)}
+<section id="imagem"><h2 class="sec" data-cat="img">Ferramentas de imagem <small>convertem e comprimem no navegador</small></h2>${toolCards(imgTools)}</section>
+<section class="duo"><a class="big-card" href="/${qr.slug}/">${tile("qr", "qr", "tile big")}<span><b>Gerador de QR Code</b><span>Link ou texto para JPG, PNG ou SVG, sempre com fundo branco.</span></span></a>
+<div class="big-card soon">${tile("pdf", "pdf", "tile big")}<span><b>PDF e calculadoras <em>Em breve</em></b><span>Juntar, dividir, comprimir e editar PDF, e contas de rescisão, férias e 13º salário.</span></span></div></section>
 <section class="values"><div>${icon("gift")}<b>Grátis de verdade</b><span>Sem limite de usos, sem cadastro e sem cobrança por mês.</span></div><div>${icon("lock")}<b>Privado por padrão</b><span>O arquivo é processado no seu navegador e não vai para o nosso servidor.</span></div><div>${icon("bolt")}<b>Sem espera</b><span>Baixe na hora, sem contagem regressiva.</span></div></section>
 ${AD(2)}
-<section class="prose"><h2>Por que o processamento local?</h2><p>A maioria dos conversores online envia o seu arquivo para um servidor. Aqui o trabalho é feito pelo próprio navegador. Fotos, documentos e dados pessoais não saem do seu aparelho, e a conversão costuma ser mais rápida.</p></section>
-<script>window.addEventListener("DOMContentLoaded",function(){initSearch();});</script>`,
+<section class="prose"><h2>Por que o processamento local?</h2><p>A maioria dos conversores online envia o seu arquivo para um servidor. Aqui o trabalho é feito pelo próprio navegador. Fotos, documentos e dados pessoais não saem do seu aparelho, e a conversão costuma ser mais rápida.</p></section>`,
   });
 
   const sobre = layout({

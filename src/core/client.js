@@ -68,24 +68,3 @@ function makeBatch() {
     count() { return results.length; },
   };
 }
-
-// Busca da página inicial: filtra os cartões pelo texto (sem acento) e abre o primeiro ao enviar.
-window.initSearch = function () {
-  const q = $("#q"); if (!q) return;
-  const norm = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  const cards = [...document.querySelectorAll("[data-k]")];
-  const secs = [...document.querySelectorAll("[data-sec]")];
-  const none = $("#nosearch");
-  function run() {
-    const t = norm(q.value.trim());
-    cards.forEach((c) => { c.hidden = !!t && !norm(c.dataset.k).includes(t); });
-    secs.forEach((s) => { s.hidden = !!t && !s.querySelector("[data-k]:not([hidden])"); });
-    none.hidden = !t || cards.some((c) => !c.hidden);
-  }
-  q.addEventListener("input", run);
-  $("#searchf").addEventListener("submit", (e) => {
-    e.preventDefault(); run();
-    const first = q.value.trim() && cards.find((c) => !c.hidden && c.href);
-    if (first) location.href = first.href;
-  });
-};

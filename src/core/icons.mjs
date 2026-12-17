@@ -19,7 +19,7 @@ export const icon = (n, cls = "i") => `<svg class="${cls}" aria-hidden="true"><u
 
 // Marca: a própria palavra SNAP, desenhada em caminhos (sem depender de fonte). Cada letra tem 24 x 28.
 const L = {
-  S: '<path d="M21 11C21 7 18 5 12 5C6 5 3 7.5 3 11C3 15 7 16 12 16C17 16 21 17 21 21C21 25 18 27 12 27C6 27 3 25 3 21" fill="none" stroke="currentColor" stroke-width="6"/>',
+  S: '<path d="M24 3H8A5 5 0 0 0 3 8V9A5 5 0 0 0 8 14H16A5 5 0 0 1 21 19V20A5 5 0 0 1 16 25H0" fill="none" stroke="currentColor" stroke-width="6"/>',
   N: '<path d="M0 28V0H7L17 18V0H24V28H17L7 10V28Z"/>',
   A: '<path fill-rule="evenodd" d="M0 28L9 0H15L24 28H17L15.3 22H8.7L7 28ZM10.4 16H13.6L12 10Z"/>',
   P: '<path fill-rule="evenodd" d="M0 0H15A9 9 0 0 1 15 18H7V28H0ZM7 6V12H15A3 3 0 0 0 15 6Z"/>',
