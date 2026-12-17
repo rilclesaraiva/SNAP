@@ -29,6 +29,7 @@ seguida, PDF), grátis e sem cadastro, mantido com anúncios. Marca: a própria 
 - Publicação: todo push na main com testes verdes é publicado pelo CI no Cloudflare (Workers com assets estáticos, `wrangler.jsonc`, Worker `snap`). Sem os secrets, o CI só testa.
 - Ícone: `src/core/icon.svg` (SNAP em âmbar sobre carvão, gerado por `markSvg()` em `src/core/icons.mjs`); o logo do topo e do rodapé é `wordmark()`. Ícones de app (PNG em `src/core/app/`, usados pelo manifesto) saem de `appSvg()` em `icons.mjs`, renderizados no Chrome; regerar se o ícone mudar. Só muda se o mantenedor pedir
 - Atualizações: não (site; é sempre a última versão)
+- Service worker (`src/core/sw.js`, 17/12/2026): só entrega os PDFs gerados como anexo, para o celular baixar direto em vez de abrir uma página. Sem cache e sem uso offline; não ampliar sem o mantenedor pedir.
 - Ajustes/Sobre de app: não se aplica (site). A página Sobre fica em `src/features/pages`.
 
 ## Arquitetura

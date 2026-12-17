@@ -36,15 +36,36 @@ async function renderToBlob(file, type, quality, maxSide) {
   URL.revokeObjectURL(url);
   return canvasToBlob(c, type, quality);
 }
-function download(blob, name) {
+// PDF: passa pelo service worker (sw.js), que entrega o arquivo como anexo e faz o navegador baixar direto.
+// Sem service worker (ou se falhar), cai no download comum.
+let dlWorker = null;
+function prepDownloads() {
+  if (dlWorker || !("serviceWorker" in navigator) || !window.isSecureContext) return;
+  dlWorker = navigator.serviceWorker.register("/sw.js").then(() => navigator.serviceWorker.ready).then((r) => r.active).catch(() => null);
+}
+async function download(blob, name) {
   const a = document.createElement("a");
-  // PDF como "octet-stream": alguns navegadores de celular abrem o PDF numa página em vez de baixar.
-  const out = blob.type === "application/pdf" ? new Blob([blob], { type: "application/octet-stream" }) : blob;
-  a.href = URL.createObjectURL(out); a.download = name;
+  let url = null, revoke = false;
+  if (blob.type === "application/pdf") {
+    try {
+      prepDownloads();
+      const sw = await Promise.race([dlWorker, new Promise((r) => setTimeout(() => r(null), 3000))]);
+      if (sw) {
+        const id = Math.random().toString(36).slice(2) + Date.now().toString(36);
+        const ok = await new Promise((res) => { const ch = new MessageChannel(); ch.port1.onmessage = () => res(true); setTimeout(() => res(false), 2000); sw.postMessage({ id, blob, name }, [ch.port2]); });
+        if (ok) url = "/__dl/" + id + "/" + encodeURIComponent(name);
+      }
+    } catch (e) { url = null; }
+  }
+  if (!url) { url = URL.createObjectURL(blob.type === "application/pdf" ? new Blob([blob], { type: "application/octet-stream" }) : blob); revoke = true; }
+  a.href = url;
+  // Pelo service worker a navegação já vira download (cabeçalho de anexo); o atributo download faria o navegador pular o worker.
+  if (revoke) a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  if (revoke) setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 function setupDrop(drop, input, onFiles) {
+  prepDownloads();
   drop.addEventListener("click", () => input.click());
   drop.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); input.click(); } });
   ["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); }));

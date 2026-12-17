@@ -27,7 +27,9 @@ export function build(out = "dist") {
   write("style.css", read("core/style.css"));
   write("favicon.svg", read("core/icon.svg"));
 
-  // App instalável (adicionar à tela / APK via PWA): manifesto e ícones PNG. Sem service worker, sem uso offline.
+  // Service worker só de downloads (sem cache, sem offline).
+  write("sw.js", read("core/sw.js"));
+  // App instalável (adicionar à tela / APK via PWA): manifesto e ícones PNG. Sem uso offline (o service worker só entrega downloads).
   write("manifest.webmanifest", JSON.stringify({
     name: NAME, short_name: NAME, description: TAGLINE, lang: "pt-BR", start_url: "/", scope: "/", display: "standalone",
     background_color: "#1E1A16", theme_color: "#1E1A16",

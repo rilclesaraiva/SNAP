@@ -23,6 +23,7 @@
 - CI: build, testes e publicação no Cloudflare a cada push na main.
 ### Changed
 ### Fixed
+- Baixar PDF no celular ainda abria uma página de visualização: agora o PDF é entregue como anexo por um service worker só de downloads (`sw.js`), sem cache e sem uso offline.
 - Resultados com nome de arquivo longo estouravam a largura do cartão no celular (Dividir PDF e outras).
 - Baixar um PDF no celular abria uma página de visualização em vez de baixar; agora o PDF é entregue como arquivo para download.
 - Imagem para PDF aparecia na seção de imagem; agora está em PDF, na ordem juntar, dividir, imagem para PDF, PDF para JPG.
