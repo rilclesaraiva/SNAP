@@ -1,0 +1,62 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import vm from "node:vm";
+import { build } from "../src/build.mjs";
+import { tools } from "../src/data/tools.mjs";
+
+const out = mkdtempSync(join(tmpdir(), "snap-"));
+const files = build(out);
+const html = files.filter((f) => f.endsWith(".html"));
+const read = (f) => readFileSync(join(out, f), "utf8");
+
+test("gera uma página por ferramenta e as institucionais", () => {
+  for (const t of tools) assert.ok(files.includes(`${t.slug}/index.html`), t.slug);
+  for (const p of ["index.html", "sobre/index.html", "contato/index.html", "privacidade/index.html"]) assert.ok(files.includes(p), p);
+});
+
+test("slugs são únicos", () => {
+  assert.equal(new Set(tools.map((t) => t.slug)).size, tools.length);
+});
+
+test("toda página tem título, descrição e favicon", () => {
+  for (const f of html) {
+    const c = read(f);
+    assert.match(c, /<title>.+<\/title>/, f);
+    assert.match(c, /<meta name="description" content=".+">/, f);
+    assert.match(c, /rel="icon"/, f);
+  }
+});
+
+test("links internos apontam para páginas que existem", () => {
+  for (const f of html) {
+    for (const m of read(f).matchAll(/href="(\/[^"#?]*)/g)) {
+      const target = m[1] === "/" ? "index.html" : m[1].replace(/^\//, "") + (m[1].endsWith("/") ? "index.html" : "");
+      assert.ok(existsSync(join(out, target)), `${f} -> ${m[1]}`);
+    }
+  }
+});
+
+test("atributo hidden continua escondendo botões (regressão)", () => {
+  assert.match(read("style.css"), /\[hidden\]\{display:none!important\}/);
+});
+
+test("app.js é JavaScript válido e expõe as três ferramentas", () => {
+  const code = read("app.js");
+  new vm.Script(code); // lança erro se houver sintaxe inválida
+  for (const fn of ["initConverter", "initCompress", "initQR"]) assert.ok(code.includes(`window.${fn}`), fn);
+});
+
+test("sem domínio configurado o site sai com noindex e robots fechado", () => {
+  assert.match(read("robots.txt"), /Disallow: \//);
+  assert.match(read("index.html"), /noindex/);
+});
+
+test("cada página de ferramenta tem os dois espaços de anúncio", () => {
+  for (const t of tools) {
+    const c = read(`${t.slug}/index.html`);
+    assert.ok(c.includes('data-slot="1"') && c.includes('data-slot="2"'), t.slug);
+  }
+});

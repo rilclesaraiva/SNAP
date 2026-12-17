@@ -1,0 +1,123 @@
+# CLAUDE.md
+
+Lido no início de cada sessão. Em conflito entre uma instrução antiga do chat e este
+arquivo, vale este arquivo. Decisão nova que mude algo aqui entra neste arquivo no
+mesmo commit. Segue o documento de estrutura de 20/11/2026.
+
+## Projeto
+SNAP — site de ferramentas de conversão que rodam no navegador (imagem, QR Code e, em
+seguida, PDF), grátis e sem cadastro, mantido com anúncios. Mascote: um castor de capacete.
+- Tipo: público · Público-alvo: regional: Brasil (português)
+- Nome nos arquivos: `snap` (ex: snap_v0.1.0.zip; título da Release: "SNAP v0.1.0")
+
+## Mantenedor
+- Nome: rilclesaraiva (usuário do GitHub) · Contato: saraivarilcle@gmail.com
+- Apoio: https://buymeacoffee.com/saraivarilcle · Licença: GPL-3.0
+- Segredos (token e ID da conta Cloudflare): só nos Secrets do GitHub; onde fica a cópia: a definir com o mantenedor
+
+## Stack
+- Stack: Web estática (Node 22 só para gerar o site; sem dependências npm)
+- Build: `npm run build` (gera `dist/`) · Testes: `npm test`
+- Mapa: core → `src/core` · data → `src/data` · features → `src/features` · entrada → `src/build.mjs`
+- Versão: `version` em `package.json` · lida no CI por `VERSION_CMD`
+- Versionamento: SemVer (regra; o número é calculado pelo [Unreleased], nunca escolhido)
+- Release: o CI publica `dist/` no Cloudflare (Workers com assets estáticos, `wrangler.jsonc`, Worker `snap`) e cria a Release com `snap_vX.Y.Z.zip`
+- Prévia: todo push na main sobe uma versão sem promover e posta o link no commit
+- Ícone: `src/core/icon.svg` (castor), só muda se o mantenedor pedir
+- Atualizações: não (site; é sempre a última versão)
+- Ajustes/Sobre de app: não se aplica (site). A página Sobre fica em `src/features/pages`.
+
+## Arquitetura
+Gerador estático em `src/build.mjs`: monta as páginas a partir de `data/tools.mjs`
+(catálogo) e dos módulos de `features/` (uma pasta por tipo de ferramenta: `page.mjs`
+gera o HTML, `client.js` roda no navegador). `core/` tem layout, CSS e auxiliares de
+navegador; o build junta `core/client.js` e os `client.js` das features num único `app.js`.
+Domínio ainda não existe: sem `SITE_URL`, o site sai com `noindex` e `robots.txt` fechado.
+
+## Regras de estrutura
+- Feature não importa outra feature; o compartilhado sobe para core/data.
+- Core não importa nada interno; data só importa core.
+- Seguir as convenções da stack. Nenhuma dependência nova sem justificar; antes de
+  usar uma versão nova, conferir na documentação oficial que ela existe e o que exige.
+- Páginas legais (privacidade, sobre, contato) são do próprio site, em
+  `src/features/pages`; não há `docs/` nem GitHub Pages.
+
+## Limites do produto (não mudam)
+- Custo zero: nenhum serviço pago, nenhum servidor próprio. Só o domínio entra quando
+  o mantenedor decidir.
+- Nenhum anúncio pornográfico, em nenhuma rede. Qualquer outro tipo de anúncio é permitido.
+- As ferramentas processam no navegador: o arquivo da pessoa nunca é enviado a servidor nosso.
+- Sem espera obrigatória antes do download e sem limite de uso nem cadastro.
+
+## Fluxo de trabalho
+- Todo pedido vira tarefa na lista de tarefas da sessão (a ferramenta de tarefas,
+  não a memória), antes de começar: um item por pedido, mesmo pequeno. Um item só é
+  marcado como feito quando está feito.
+- Antes de dizer que terminou: reler a mensagem original do mantenedor e conferir
+  item por item. O que ficar pendente vai para *Contexto atual* (ou vira issue).
+- Uma tarefa por vez, mudanças pequenas. Não refatorar fora do escopo.
+- Tudo direto na `main`: sem branches e sem PR. Cada push gera o build para vistoria.
+- Rodar build e testes antes do push. Se a sessão não consegue rodar algo, o CI é a
+  única prova, e a IA diz isso em vez de afirmar que testou.
+- Só dizer que terminou quando o CI daquele commit passar no GitHub. CI vermelho é
+  corrigido antes de qualquer tarefa nova. Quando falha, o CI posta o erro como
+  comentário no commit: `gh api repos/rilclesaraiva/SNAP/commits/<sha>/comments`.
+- Achados de revisão e hipóteses ainda não provadas vão para `ACHADOS.md`, nunca
+  para este arquivo. Não agir sobre eles sem o mantenedor pedir.
+- Registrar toda mudança em [Unreleased] no CHANGELOG.md.
+- Preferir remover a acumular. Na dúvida, perguntar. Nunca inventar API.
+- Bloqueio de segurança do ambiente nunca é contornado: o passo vai para o CI ou
+  para o mantenedor.
+
+## Release (regra absoluta)
+- Só com confirmação explícita do mantenedor citando a versão
+  ("confirmo release v0.1.0"), na conversa. "Ok", "beleza" ou silêncio não contam.
+- A versão é calculada pelo [Unreleased]: só Fixed/Security → PATCH; Added,
+  Changed ou Deprecated → MINOR; quebra de compatibilidade → MAJOR.
+- Passos após a confirmação: (1) revisão com contexto limpo (subagente lê só este
+  arquivo e o diff desde o último release). (2) mover [Unreleased] para
+  `## [X.Y.Z] - data`. (3) se o CHANGELOG.md passar de 300 linhas, arquivar as versões
+  anteriores em `changelog/` (seção 5.1 do documento). (4) subir `version` em
+  `package.json`. (5) commit `chore(release): vX.Y.Z` na main.
+- A IA nunca cria tag nem Release: o commit de release basta, e o CI cria a tag,
+  publica no Cloudflare e cria a Release. Sem os secrets do Cloudflare, o CI barra.
+- Entre a vistoria e o commit de release, só mudam versão e CHANGELOG.
+
+## Segredos
+- Nunca commitar chaves, tokens ou .env.
+- Cadastrar secrets no GitHub é sempre tarefa manual do mantenedor:
+  `CLOUDFLARE_API_TOKEN` (modelo "Edit Cloudflare Workers") e `CLOUDFLARE_ACCOUNT_ID`.
+  Variável opcional `SITE_URL` (Settings > Variables) quando houver domínio.
+
+## Idioma
+- README e CHANGELOG: português. Textos do site: português do Brasil.
+
+## Projeto público
+- README com a seção de transparência sobre IA (nunca remover) e, no fim, a de apoio e contato.
+- Biblioteca ou serviço novo no site → atualizar a política de privacidade no mesmo commit.
+- Nenhuma afirmação sem respaldo: o que README e páginas dizem precisa ser verdade no código.
+
+## Decisões mantidas (não propor mudar sem o mantenedor pedir)
+- Site em `noindex` até haver domínio próprio (17/12/2026): evita indexar o endereço provisório.
+- HEIC e QR Code carregam bibliotecas do jsDelivr (17/12/2026): a de HEIC tem 1,3 MB e
+  não coube no envio por conector; hospedar junto do site quando o CI estiver publicando.
+
+## Decisões recusadas (não propor de novo sem o mantenedor pedir)
+- Servidor para converter Word em PDF (17/12/2026): custo. Só depois que os anúncios pagarem.
+- GitHub Pages (17/12/2026): o site roda no Cloudflare.
+- Anúncios pornográficos (17/12/2026): proibidos pelo mantenedor.
+
+## Contexto atual
+- Foco: ferramentas de PDF, nesta ordem: juntar e dividir, comprimir, editar (texto,
+  imagem, assinatura, destaque, girar, apagar páginas), imagem para PDF e PDF para JPG.
+  Word para PDF só para documentos simples, depois.
+- Pedido real de uso (colega do mantenedor): comprimir, juntar, editar e Word para PDF;
+  reclamação dos sites concorrentes: limite de usos e cobrança de R$ 20 por mês.
+- Depois: calculadoras brasileiras (rescisão, férias, 13º), após confirmar as tabelas de 2026.
+- Domínio ainda não registrado; nenhuma rede de anúncios ativa (espaços `AD(1)` e `AD(2)`
+  nas páginas e `<!-- ADS-HEAD -->` no layout). Planejado: Adsterra ou Monetag primeiro,
+  AdSense com ~20 páginas e domínio próprio.
+- Existe um Worker antigo, `converte-local` (versão provisória do site, nome ConverteLocal),
+  na conta Cloudflare do mantenedor. Remover só depois que o `snap` estiver no ar, com o ok dele.
+- Não conseguimos conferir as versões mais recentes das actions do CI (acesso a outros
+  repositórios bloqueado na sessão): estão as do modelo do documento.

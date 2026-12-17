@@ -1,0 +1,50 @@
+// Catálogo das ferramentas: tudo que descreve cada página. Sem HTML de ferramenta aqui.
+const pairs = [
+  ["PNG", "JPG", "image/jpeg", ".png,image/png"],
+  ["JPG", "PNG", "image/png", ".jpg,.jpeg,image/jpeg"],
+  ["WebP", "PNG", "image/png", ".webp,image/webp"],
+  ["WebP", "JPG", "image/jpeg", ".webp,image/webp"],
+  ["JPG", "WebP", "image/webp", ".jpg,.jpeg,image/jpeg"],
+  ["PNG", "WebP", "image/webp", ".png,image/png"],
+  ["HEIC", "PNG", "image/png", ".heic,.heif,image/heic,image/heif"],
+];
+
+export const tools = [
+  {
+    slug: "heic-para-jpg", kind: "conv", src: "HEIC", dst: "JPG", target: "image/jpeg",
+    accept: ".heic,.heif,image/heic,image/heif",
+    title: "Converter HEIC para JPG grátis, sem enviar a foto",
+    desc: "Converta fotos HEIC do iPhone em JPG direto no navegador. Grátis, sem cadastro e sem enviar o arquivo para nenhum servidor.",
+    why: "O iPhone salva fotos em HEIC, formato que muitos programas, sites e celulares Android não abrem. O JPG abre em qualquer lugar.",
+  },
+  {
+    slug: "comprimir-imagem", kind: "compress",
+    title: "Comprimir imagem online: reduza o tamanho de fotos sem perder qualidade",
+    desc: "Reduza o peso de JPG, PNG e WebP no seu navegador. Escolha a qualidade, veja quanto economizou e baixe. Sem enviar arquivos.",
+    why: "Fotos pesadas travam formulários, e-mails e sites. Comprimir reduz o tamanho do arquivo mantendo boa aparência.",
+  },
+  {
+    slug: "gerador-qr-code", kind: "qr",
+    title: "Gerador de QR Code grátis (PNG e SVG)",
+    desc: "Crie QR Codes para links, textos, Wi-Fi e contatos. Baixe em PNG ou SVG, sem cadastro e sem marca d'água.",
+    why: "Um QR Code leva a pessoa direto a um link, a um texto ou a uma rede Wi-Fi com uma câmera de celular.",
+  },
+  ...pairs.map(([s, d, t, a]) => ({
+    slug: `${s.toLowerCase()}-para-${d.toLowerCase()}`, kind: "conv", src: s, dst: d, target: t, accept: a,
+    title: `Converter ${s} para ${d} online grátis`,
+    desc: `Converta ${s} em ${d} no navegador. Rápido, grátis e sem enviar seus arquivos para nenhum servidor.`,
+    why: `Converter ${s} para ${d} ajuda quando um site, programa ou aparelho não aceita o formato original.`,
+  })),
+];
+
+export const nameOf = (t) =>
+  t.kind === "conv" ? `${t.src} para ${t.dst}` : t.kind === "compress" ? "Comprimir imagem" : "Gerador de QR Code";
+
+export const blurb = (t) =>
+  t.kind === "conv" ? `Converta ${t.src} em ${t.dst}` : t.kind === "compress" ? "Reduza o tamanho de fotos" : "Crie QR Codes em PNG ou SVG";
+
+export const toolCards = (list) =>
+  `<div class="tools">${list.map((x) => `<a href="/${x.slug}/"><b>${nameOf(x)}</b><span>${blurb(x)}</span></a>`).join("")}</div>`;
+
+export const others = (cur) =>
+  `<section><h2>Outras ferramentas</h2>${toolCards(tools.filter((x) => x.slug !== cur).slice(0, 8))}</section>`;

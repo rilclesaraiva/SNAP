@@ -1,0 +1,6 @@
+// Configuração do site. SITE_URL só é definido quando houver domínio próprio:
+// enquanto estiver vazio, o site sai com noindex e sem canonical/sitemap.
+export const NAME = "SNAP";
+export const SITE = (process.env.SITE_URL || "").replace(/\/$/, "");
+export const CONTACT_EMAIL = "saraivarilcle@gmail.com";
+export const YEAR = new Date().getFullYear();

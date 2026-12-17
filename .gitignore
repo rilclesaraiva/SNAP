@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.wrangler/
+site.zip
+build.log
+comment.md
+notes.md
+out/
+.env
+.dev.vars
+*.p12
+*.jks
+*.keystore
+*-github-secrets.txt

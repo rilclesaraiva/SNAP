@@ -1,0 +1,12 @@
+{
+  "name": "snap",
+  "version": "0.0.0",
+  "description": "SNAP: ferramentas de conversão que rodam no navegador.",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "build": "node src/build.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}
