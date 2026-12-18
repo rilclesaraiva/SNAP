@@ -5,7 +5,7 @@ export const NAME = "SNAP";
 export const SITE = (process.env.SITE_URL || "https://snapfacil.com.br").replace(/\/$/, "");
 // Códigos públicos de verificação do Google Search Console (não são segredo; o Google exige a tag no site).
 // Um por conta Google que verifica o site; não remover enquanto a conta usar o Search Console.
-export const GOOGLE_VERIFICATION = ["3ks94wnrb8XRSgQZ63nTmygbgvo9AFs_g3OXSo30cbk", "7aAJ_P65Tb0QLPdXHFoX215rAf0FBIpOHd9gG-EgG_E"];
+export const GOOGLE_VERIFICATION = ["3ks94wnrb8XRSgQZ63nTmygbgvo9AFs_g3OXSo30cbk", "7aAJ_P65Tb0QLPdXHFoX215rAf0FBIpOHd9gG-EgG_E", "2gXIsWliBllMR-6LpKAwqKsYVHyvMUqDeba6FxQeZ_0"];
 export const CONTACT_EMAIL = "saraivarilcle@gmail.com";
 export const YEAR = new Date().getFullYear();
 export const TAGLINE = "O parceiro de quem faz acontecer";
