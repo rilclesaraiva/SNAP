@@ -301,3 +301,246 @@ window.initPdfOrganize = function (preset) {
   });
   all.addEventListener("click", () => batch && batch.all());
 };
+
+// ---- Editar PDF: texto, imagem, assinatura, destaque e tarja (cobrir ou tarjar de verdade) ----
+// Tudo fica em "pontos" da página como ela aparece (já girada), de cima para baixo; só na hora de criar o PDF vira coordenada do PDF.
+window.initPdfEdit = function () {
+  const drop = $("#drop"), input = $("#file"), ed = $("#ed"), info = $("#info"), sheet = $("#sheet"), cv = $("#cv"), ov = $("#ov"), pno = $("#pno");
+  const txt = $("#txt"), selbar = $("#selbar"), warn = $("#warn"), go = $("#go"), msg = $("#msg"), res = $("#res"), pad = $("#pad");
+  let file = null, pdfd = null, n = 0, cur = 0, view = { w: 1, h: 1 }, scale = 1, items = [], hist = [], sel = null, tool = "text", uid = 0, task = null, rtok = 0;
+  let tcolor = "#1E1A16", hcolor = "#FFE600", bold = false, drag = null, typed = false;
+  const get = (id) => items.find((o) => o.id === id);
+  function say(t, err) { msg.textContent = t || ""; msg.className = "note" + (err ? " err" : ""); }
+  const rmode = () => (document.querySelector('input[name="rm"]:checked') || {}).value || "redact";
+
+  async function showPage(k) {
+    cur = k; const my = ++rtok; pno.textContent = "Página " + (k + 1) + " de " + n;
+    const page = await pdfd.getPage(k + 1); if (my !== rtok) return;
+    const base = page.getViewport({ scale: 1 }); view = { w: base.width, h: base.height };
+    const cssW = sheet.clientWidth || 320; scale = cssW / view.w;
+    const v = page.getViewport({ scale: scale * Math.min(window.devicePixelRatio || 1, 2) });
+    if (task) { try { task.cancel(); } catch (e) { /* já terminou */ } }
+    cv.width = Math.round(v.width); cv.height = Math.round(v.height); cv.style.width = cssW + "px"; cv.style.height = Math.round(view.h * scale) + "px"; ov.style.height = cv.style.height;
+    const ctx = cv.getContext("2d"); ctx.fillStyle = "#F7F5EE"; ctx.fillRect(0, 0, cv.width, cv.height);
+    drawOv();
+    task = page.render({ canvasContext: ctx, viewport: v });
+    try { await task.promise; } catch (e) { /* cancelado por outra página */ }
+  }
+  function mk(o) {
+    const px = (v) => v * scale + "px"; let el;
+    if (o.type === "text") { el = document.createElement("div"); el.className = "it tx"; el.textContent = o.text; el.style.fontSize = px(o.size); el.style.color = o.color; el.style.fontWeight = o.bold ? "700" : "400"; }
+    else if (o.type === "img") { el = document.createElement("img"); el.className = "it"; el.src = o.url; el.alt = ""; el.draggable = false; }
+    else { el = document.createElement("div"); el.className = "it " + (o.type === "hl" ? "hl" : "bk"); if (o.type === "hl") el.style.background = o.color; }
+    el.dataset.id = o.id; el.style.left = px(o.x); el.style.top = px(o.y);
+    if (o.type !== "text") { el.style.width = px(o.w); el.style.height = px(o.h); }
+    if (o.id === sel) el.classList.add("sel");
+    return el;
+  }
+  function drawOv() {
+    ov.replaceChildren(...items.filter((o) => o.page === cur).map(mk));
+    selbar.hidden = sel === null; warn.hidden = !items.some((o) => o.type === "cover");
+    ov.style.touchAction = tool === "hl" || tool === "redact" ? "none" : "pan-y";
+  }
+  function snap() { hist.push(items.map((o) => ({ ...o }))); if (hist.length > 60) hist.shift(); }
+  function select(id) {
+    sel = id; const o = get(id);
+    if (o && o.type === "text") { txt.value = o.text; tcolor = o.color; bold = o.bold; syncCtl(); }
+    drawOv();
+  }
+  function syncCtl() {
+    $("#bold").setAttribute("aria-pressed", String(bold)); $("#bold").className = "btn sm " + (bold ? "" : "sec");
+    document.querySelectorAll(".dots").forEach((d) => { const c = d.dataset.for === "text" ? tcolor : hcolor; d.querySelectorAll(".dotb").forEach((b) => b.classList.toggle("on", b.dataset.c === c)); });
+  }
+  function add(o) { snap(); o.id = ++uid; o.page = cur; items.push(o); typed = false; select(o.id); }
+  const pt = (e) => { const r = ov.getBoundingClientRect(); return [(e.clientX - r.left) / scale, (e.clientY - r.top) / scale]; };
+
+  ov.addEventListener("pointerdown", (e) => {
+    const t = e.target.closest("[data-id]"), [x, y] = pt(e);
+    if (t) {
+      const o = get(+t.dataset.id); if (sel !== o.id) { typed = false; select(o.id); }
+      drag = { mode: "move", id: o.id, sx: x, sy: y, ox: o.x, oy: o.y, moved: false }; ov.setPointerCapture(e.pointerId); return;
+    }
+    if (tool === "hl" || tool === "redact") {
+      const box = document.createElement("div"); box.className = "it " + (tool === "hl" ? "hl" : "bk"); box.style.opacity = ".6"; if (tool === "hl") box.style.background = hcolor; ov.append(box);
+      drag = { mode: "rect", x0: x, y0: y, x1: x, y1: y, box }; ov.setPointerCapture(e.pointerId); return;
+    }
+    drag = { mode: "tap", x, y };
+  });
+  ov.addEventListener("pointermove", (e) => {
+    if (!drag) return; const [x, y] = pt(e);
+    if (drag.mode === "move") {
+      const o = get(drag.id); if (!o) return;
+      if (!drag.moved && Math.hypot(x - drag.sx, y - drag.sy) * scale > 4) { drag.moved = true; snap(); }
+      if (!drag.moved) return;
+      o.x = drag.ox + x - drag.sx; o.y = drag.oy + y - drag.sy;
+      const el = ov.querySelector('[data-id="' + o.id + '"]'); if (el) { el.style.left = o.x * scale + "px"; el.style.top = o.y * scale + "px"; }
+    } else if (drag.mode === "rect") {
+      drag.x1 = Math.max(0, Math.min(view.w, x)); drag.y1 = Math.max(0, Math.min(view.h, y));
+      const b = drag.box.style; b.left = Math.min(drag.x0, drag.x1) * scale + "px"; b.top = Math.min(drag.y0, drag.y1) * scale + "px"; b.width = Math.abs(drag.x1 - drag.x0) * scale + "px"; b.height = Math.abs(drag.y1 - drag.y0) * scale + "px";
+    }
+  });
+  ov.addEventListener("pointercancel", () => { if (drag && drag.box) drag.box.remove(); drag = null; });
+  ov.addEventListener("pointerup", () => {
+    const d = drag; drag = null; if (!d) return;
+    if (d.mode === "rect") {
+      d.box.remove(); const w = Math.abs(d.x1 - d.x0), h = Math.abs(d.y1 - d.y0);
+      if (w * scale < 8 || h * scale < 6) return;
+      add({ type: tool === "hl" ? "hl" : rmode(), x: Math.min(d.x0, d.x1), y: Math.min(d.y0, d.y1), w, h, color: hcolor });
+    } else if (d.mode === "tap") {
+      if (sel !== null) { sel = null; txt.value = ""; drawOv(); return; }
+      if (tool === "text") {
+        const v = txt.value.trim();
+        if (!v) { txt.focus(); say("Digite o texto primeiro e depois toque onde ele vai ficar."); return; }
+        say(""); add({ type: "text", text: v, x: d.x, y: Math.max(0, d.y - 8), size: 16, color: tcolor, bold });
+      }
+    }
+  });
+
+  txt.addEventListener("input", () => { const o = get(sel); if (o && o.type === "text") { if (!typed) { snap(); typed = true; } o.text = txt.value; drawOv(); } });
+  $("#bold").addEventListener("click", () => { bold = !bold; const o = get(sel); if (o && o.type === "text") { snap(); o.bold = bold; drawOv(); } syncCtl(); });
+  document.querySelectorAll(".dots").forEach((d) => d.addEventListener("click", (e) => {
+    const b = e.target.closest(".dotb"); if (!b) return; const c = b.dataset.c, o = get(sel);
+    if (d.dataset.for === "text") { tcolor = c; if (o && o.type === "text") { snap(); o.color = c; } } else { hcolor = c; if (o && o.type === "hl") { snap(); o.color = c; } }
+    syncCtl(); drawOv();
+  }));
+  document.querySelectorAll(".tools2 button").forEach((b) => b.addEventListener("click", () => {
+    tool = b.dataset.t; document.querySelectorAll(".tools2 button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+    document.querySelectorAll(".pane").forEach((p) => { p.hidden = p.dataset.p !== tool; }); say(""); drawOv();
+  }));
+  const scaleSel = (f) => {
+    const o = get(sel); if (!o) return; snap();
+    if (o.type === "text") o.size = Math.max(6, Math.min(120, o.size * f));
+    else { const cx = o.x + o.w / 2, cy = o.y + o.h / 2; o.w *= f; o.h *= f; o.x = cx - o.w / 2; o.y = cy - o.h / 2; }
+    drawOv();
+  };
+  $("#smaller").addEventListener("click", () => scaleSel(0.9)); $("#bigger").addEventListener("click", () => scaleSel(1.1));
+  $("#remove").addEventListener("click", () => { snap(); items = items.filter((o) => o.id !== sel); sel = null; txt.value = ""; drawOv(); });
+  $("#undo").addEventListener("click", () => { if (!hist.length) { say("Nada para desfazer."); return; } items = hist.pop(); if (!get(sel)) sel = null; say(""); drawOv(); });
+  $("#prev").addEventListener("click", () => { if (cur > 0) { sel = null; showPage(cur - 1); } });
+  $("#next").addEventListener("click", () => { if (cur < n - 1) { sel = null; showPage(cur + 1); } });
+  let rz = 0; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (pdfd && !ed.hidden) showPage(cur); }, 250); });
+
+  // imagem
+  $("#addimg").addEventListener("click", () => $("#imgfile").click());
+  $("#imgfile").addEventListener("change", async (e) => {
+    const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+    try {
+      const bmp = await createImageBitmap(f), m = Math.min(1, 1600 / Math.max(bmp.width, bmp.height)), c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(bmp.width * m)); c.height = Math.max(1, Math.round(bmp.height * m)); c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+      const jpg = f.type === "image/jpeg", blob = await canvasToBlob(c, jpg ? "image/jpeg" : "image/png", 0.9);
+      const w = Math.min(view.w * 0.4, c.width), h = w * c.height / c.width;
+      add({ type: "img", mime: jpg ? "jpg" : "png", bytes: new Uint8Array(await blob.arrayBuffer()), url: URL.createObjectURL(blob), x: (view.w - w) / 2, y: (view.h - h) / 2, w, h }); say("");
+    } catch (er) { say("Não consegui abrir essa imagem.", true); }
+  });
+  // assinatura
+  const pc = pad.getContext("2d"); let pen = null, inked = false;
+  pc.lineWidth = 5; pc.lineCap = "round"; pc.lineJoin = "round"; pc.strokeStyle = "#1E1A16";
+  const pp = (e) => { const r = pad.getBoundingClientRect(); return [(e.clientX - r.left) * pad.width / r.width, (e.clientY - r.top) * pad.height / r.height]; };
+  pad.addEventListener("pointerdown", (e) => { pen = pp(e); inked = true; pad.setPointerCapture(e.pointerId); pc.beginPath(); pc.moveTo(pen[0], pen[1]); pc.lineTo(pen[0] + 0.1, pen[1]); pc.stroke(); });
+  pad.addEventListener("pointermove", (e) => { if (!pen) return; const q = pp(e); pc.beginPath(); pc.moveTo(pen[0], pen[1]); pc.lineTo(q[0], q[1]); pc.stroke(); pen = q; });
+  ["pointerup", "pointercancel"].forEach((ev) => pad.addEventListener(ev, () => { pen = null; }));
+  $("#padclear").addEventListener("click", () => { pc.clearRect(0, 0, pad.width, pad.height); inked = false; });
+  $("#padok").addEventListener("click", async () => {
+    if (!inked) { say("Desenhe a assinatura antes.", true); return; }
+    const d = pc.getImageData(0, 0, pad.width, pad.height).data; let x0 = pad.width, y0 = pad.height, x1 = -1, y1 = -1;
+    for (let y = 0; y < pad.height; y++) for (let x = 0; x < pad.width; x++) if (d[(y * pad.width + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) { say("Desenhe a assinatura antes.", true); return; }
+    const c = document.createElement("canvas"); c.width = x1 - x0 + 1; c.height = y1 - y0 + 1; c.getContext("2d").drawImage(pad, x0, y0, c.width, c.height, 0, 0, c.width, c.height);
+    const blob = await canvasToBlob(c, "image/png"), w = Math.min(view.w * 0.35, 150), h = w * c.height / c.width;
+    add({ type: "img", mime: "png", bytes: new Uint8Array(await blob.arrayBuffer()), url: URL.createObjectURL(blob), x: (view.w - w) / 2, y: (view.h - h) / 2, w, h }); say("");
+  });
+
+  setupDrop(drop, input, async (files) => {
+    const f = files[0]; if (!f) return;
+    if (!/\.pdf$/i.test(f.name) && f.type !== "application/pdf") { say("“" + f.name + "” não é um PDF.", true); return; }
+    say("Lendo o arquivo…"); res.replaceChildren();
+    try {
+      const d = await openPdf(f); const lib = await pdfJs();
+      pdfd = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise;
+      file = f; n = d.getPageCount(); items = []; hist = []; sel = null; cur = 0;
+      info.textContent = f.name + " · " + n + " página" + (n === 1 ? "" : "s") + " · " + fmtSize(f.size);
+      drop.hidden = true; ed.hidden = false; say(""); await showPage(0);
+    } catch (e) { file = null; pdfd = null; ed.hidden = true; drop.hidden = false; say(e.message || "Não consegui abrir este PDF.", true); }
+  });
+
+  // ---- criar o PDF ----
+  const hex = (c, rgb) => rgb(parseInt(c.slice(1, 3), 16) / 255, parseInt(c.slice(3, 5), 16) / 255, parseInt(c.slice(5, 7), 16) / 255);
+  async function build() {
+    const L = await pdfLib(), { PDFDocument, StandardFonts, rgb, degrees } = L, lib = await pdfJs();
+    const src = await openPdf(file), out = await PDFDocument.create();
+    const fReg = await out.embedFont(StandardFonts.Helvetica), fBold = await out.embedFont(StandardFonts.HelveticaBold);
+    const safe = (font, s) => Array.from(s).map((ch) => { try { font.encodeText(ch); return ch; } catch (e) { return "?"; } }).join("");
+    for (let k = 0; k < n; k++) {
+      const mine = items.filter((o) => o.page === k), reds = mine.filter((o) => o.type === "redact");
+      const pjs = await pdfd.getPage(k + 1), base = pjs.getViewport({ scale: 1 });
+      let page, map, rot;
+      if (!reds.length) {
+        const [c] = await out.copyPages(src, [k]); page = out.addPage(c);
+        rot = ((pjs.rotate % 360) + 360) % 360; map = (x, y) => base.convertToPdfPoint(x, y);
+      } else {
+        const s = Math.max(1.5, Math.min(3, 2600 / Math.max(base.width, base.height))), v = pjs.getViewport({ scale: s });
+        const c = document.createElement("canvas"); c.width = Math.round(v.width); c.height = Math.round(v.height);
+        const ctx = c.getContext("2d"); ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, c.width, c.height);
+        await pjs.render({ canvasContext: ctx, viewport: v }).promise;
+        ctx.fillStyle = "#000000"; reds.forEach((r) => ctx.fillRect(r.x * s, r.y * s, r.w * s, r.h * s));
+        const jb = await canvasToBlob(c, "image/jpeg", 0.85), img = await out.embedJpg(new Uint8Array(await jb.arrayBuffer()));
+        page = out.addPage([base.width, base.height]); page.drawImage(img, { x: 0, y: 0, width: base.width, height: base.height });
+        rot = 0; map = (x, y) => [x, base.height - y];
+        // camada de texto invisível só com o que não foi tarjado, para continuar selecionável
+        const tc = await pjs.getTextContent(), U = lib.Util;
+        page.pushOperators(L.pushGraphicsState(), L.setTextRenderingMode(L.TextRenderingMode.Invisible));
+        for (const it of tc.items) {
+          if (!it.str || !it.str.trim()) continue;
+          const t = U.transform(base.transform, it.transform), fs = Math.hypot(t[2], t[3]), ang = Math.atan2(t[1], t[0]), W = it.width * base.scale;
+          if (!(fs > 0.5) || !(W > 0)) continue;
+          const text = safe(fReg, it.str), chars = Array.from(text), tot = fReg.widthOfTextAtSize(text, fs) || 1, co = Math.cos(ang), si = Math.sin(ang);
+          // caixa de cada letra no sistema da página (serve para texto em qualquer ângulo); se encosta na tarja, a letra fica de fora
+          const hit = (a, b) => {
+            const xs = [], ys = [];
+            [[a, 0.75], [a, -0.2], [b, 0.75], [b, -0.2]].forEach(([d, up]) => { xs.push(t[4] + d * co + si * fs * up); ys.push(t[5] + d * si - co * fs * up); });
+            const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), area = Math.max(1e-6, (x1 - x0) * (y1 - y0));
+            return reds.some((r) => { const ox = Math.min(x1, r.x + r.w + 1) - Math.max(x0, r.x - 1), oy = Math.min(y1, r.y + r.h + 1) - Math.max(y0, r.y - 1); return ox > 0 && oy > 0 && ox * oy > area * 0.3; });
+          };
+          const segs = []; let run = null, acc = 0;
+          chars.forEach((c, i) => {
+            const w = fReg.widthOfTextAtSize(c, fs) / tot * W, d0 = acc; acc += w;
+            if (hit(d0, acc)) { if (run) { segs.push(run); run = null; } } else { if (!run) run = { a: i, d0 }; run.b = i + 1; run.d1 = acc; }
+          });
+          if (run) segs.push(run);
+          for (const sg of segs) {
+            const part = chars.slice(sg.a, sg.b).join(""); if (!part.trim()) continue;
+            const have = fReg.widthOfTextAtSize(part, fs) || 1, size = fs * Math.max(0.6, Math.min(1.4, (sg.d1 - sg.d0) / have));
+            const [px, py] = map(t[4] + sg.d0 * co, t[5] + sg.d0 * si);
+            page.drawText(part, { x: px, y: py, size, font: fReg, rotate: degrees(-ang * 180 / Math.PI) });
+          }
+        }
+        page.pushOperators(L.popGraphicsState());
+      }
+      for (const o of mine) {
+        if (o.type === "redact") continue;
+        if (o.type === "text") {
+          const f = o.bold ? fBold : fReg, [x, y] = map(o.x, o.y + o.size * 0.85);
+          page.drawText(safe(f, o.text), { x, y, size: o.size, font: f, color: hex(o.color, rgb), rotate: degrees(rot) });
+        } else if (o.type === "img") {
+          const im = o.mime === "jpg" ? await out.embedJpg(o.bytes) : await out.embedPng(o.bytes), [x, y] = map(o.x, o.y + o.h);
+          page.drawImage(im, { x, y, width: o.w, height: o.h, rotate: degrees(rot) });
+        } else {
+          const [x, y] = map(o.x, o.y + o.h);
+          page.drawRectangle({ x, y, width: o.w, height: o.h, color: o.type === "hl" ? hex(o.color, rgb) : rgb(0.07, 0.07, 0.07), opacity: o.type === "hl" ? 0.45 : 1, rotate: degrees(rot) });
+        }
+      }
+    }
+    return pdfBlob(await out.save());
+  }
+  go.addEventListener("click", async () => {
+    if (!items.length) { say("Faça alguma alteração antes de criar o PDF.", true); return; }
+    go.disabled = true; res.replaceChildren(); say(items.some((o) => o.type === "redact") ? "Criando… tarjar de verdade leva alguns segundos." : "Criando…");
+    try {
+      const blob = await build(), name = baseName(file.name) + "-editado.pdf";
+      const b = document.createElement("button"); b.className = "btn"; b.textContent = "Baixar"; b.onclick = () => download(blob, name);
+      res.append(pdfRow(name, fmtSize(blob.size), [b]));
+      say(items.some((o) => o.type === "cover") ? "Pronto. Atenção: onde você usou Cobrir, o texto original continua no arquivo." : "Pronto.");
+    } catch (e) { say(e.message || "Erro ao criar o PDF.", true); }
+    go.disabled = false;
+  });
+};

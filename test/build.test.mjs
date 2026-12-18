@@ -46,7 +46,7 @@ test("atributo hidden continua escondendo botões (regressão)", () => {
 test("app.js é JavaScript válido e expõe as ferramentas e a busca", () => {
   const code = read("app.js");
   new vm.Script(code); // lança erro se houver sintaxe inválida
-  for (const fn of ["initConverter", "initCompress", "initQR", "initPdfOrganize", "initImgPdf", "initPdfJpg"]) assert.ok(code.includes(`window.${fn}`), fn);
+  for (const fn of ["initConverter", "initCompress", "initQR", "initPdfOrganize", "initPdfEdit", "initImgPdf", "initPdfJpg"]) assert.ok(code.includes(`window.${fn}`), fn);
 });
 
 test("sem domínio configurado o site sai com noindex e robots fechado", () => {
@@ -88,6 +88,13 @@ test("manifesto do app: nome SNAP, ícones existem e as páginas apontam para el
   for (const f of html) assert.match(read(f), /rel="manifest" href="\/manifest\.webmanifest"/, f);
 });
 
+test("Editar PDF explica Cobrir e Tarjar de verdade, com o aviso de que cobrir não apaga", () => {
+  const h = read("editar-pdf/index.html");
+  assert.equal((h.match(/Recomendável para:/g) || []).length, 2);
+  assert.match(h, /continua no arquivo e pode ser copiado/);
+  assert.match(h, /Tarjar de verdade/);
+});
+
 test("as páginas de PDF carregam a pdf-lib de versão fixa e existem na home", () => {
   assert.match(read("app.js"), /\/lib\/pdf-lib-1\.17\.1\.min\.js/);
   assert.match(read("app.js"), /\/lib\/pdfjs-3\.11\.174\.min\.js/);
@@ -99,7 +106,7 @@ test("as páginas de PDF carregam a pdf-lib de versão fixa e existem na home", 
 
 test("ferramentas de PDF ficam na categoria PDF, na ordem certa", () => {
   const pdf = tools.filter((t) => t.cat === "pdf").map((t) => t.slug);
-  assert.deepEqual(pdf, ["juntar-pdf", "dividir-pdf", "organizar-pdf", "imagem-para-pdf", "pdf-para-jpg"]);
+  assert.deepEqual(pdf, ["juntar-pdf", "dividir-pdf", "organizar-pdf", "editar-pdf", "imagem-para-pdf", "pdf-para-jpg"]);
   assert.equal(tools.filter((t) => t.cat === "img").some((t) => /pdf/.test(t.slug)), false);
 });
 

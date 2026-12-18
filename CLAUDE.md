@@ -123,7 +123,7 @@ Domínio ainda não existe: sem `SITE_URL`, o site sai com `noindex` e `robots.t
   (o mantenedor dispensou a prévia em SVG para esta troca). Não propor mascote de novo sem ele pedir.
   Editar PDF e as calculadoras aparecem como "Em breve" na home até existirem.
 - Foco: ferramentas de PDF. Feitos em 17/12/2026: juntar, dividir, imagem para PDF e PDF para JPG. Em 18/12/2026: Organizar PDF
-  (girar, apagar, reordenar), que agora também é o Juntar e o Dividir: uma ferramenta só (`initPdfOrganize(preset)`), três páginas de entrada. Falta editar (texto, imagem, assinatura, destaque; Cobrir só com aviso forte de que o texto original continua no arquivo).
+  (girar, apagar, reordenar), que agora também é o Juntar e o Dividir: uma ferramenta só (`initPdfOrganize(preset)`), três páginas de entrada. Editar PDF feito em 18/12/2026 (texto, imagem, assinatura, destaque, Cobrir e Tarjar de verdade, `initPdfEdit`). Cobrir sempre com aviso de que o texto original continua no arquivo. Falta: trocar o texto que já existe no PDF (ideia a melhorar depois), Word para PDF só simples, texto fora do alfabeto latino.
   Word para PDF só para documentos simples, depois.
 - Pedido real de uso (colega do mantenedor): comprimir, juntar, editar e Word para PDF;
   reclamação dos sites concorrentes: limite de usos e cobrança de R$ 20 por mês.

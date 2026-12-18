@@ -45,6 +45,37 @@ const organize = () => ({
   init: 'initPdfOrganize("one");',
 });
 
+const DOTS = (cols, f) => `<span class="dots" data-for="${f}">${cols.map(([c, n], i) => `<button type="button" class="dotb${i ? "" : " on"}" data-c="${c}" style="background:${c}" aria-label="${n}"></button>`).join("")}</span>`;
+const edit = () => ({
+  widget: `<div class="card"><div id="drop" class="drop" tabindex="0" role="button"><strong>Escolha ou arraste o PDF</strong><small>Um arquivo por vez</small></div>
+<input id="file" type="file" accept="application/pdf,.pdf" hidden>
+<div id="ed" hidden><div id="info" class="note"></div>
+<div class="pnav"><button id="prev" type="button" class="btn sec sm" aria-label="Página anterior">‹</button><b id="pno"></b><button id="next" type="button" class="btn sec sm" aria-label="Próxima página">›</button></div>
+<div id="sheet" class="sheet"><canvas id="cv"></canvas><div id="ov" class="ov"></div></div>
+<div id="selbar" class="selbar" hidden><span>Selecionado</span><button id="smaller" type="button" class="btn sm">− Menor</button><button id="bigger" type="button" class="btn sm">+ Maior</button><button id="remove" type="button" class="btn sm">✕ Tirar</button></div>
+<div class="tools2" role="tablist"><button type="button" role="tab" data-t="text" aria-selected="true">Texto</button><button type="button" role="tab" data-t="image" aria-selected="false">Imagem</button><button type="button" role="tab" data-t="sign" aria-selected="false">Assinar</button><button type="button" role="tab" data-t="hl" aria-selected="false">Destacar</button><button type="button" role="tab" data-t="redact" aria-selected="false">Tarjar</button></div>
+<div class="pane" data-p="text"><input id="txt" type="text" maxlength="200" placeholder="Escreva aqui e toque na página" autocomplete="off">
+<div class="row"><span>Cor ${DOTS([["#1E1A16", "Preto"], ["#185FA5", "Azul"], ["#C62828", "Vermelho"]], "text")}</span><button id="bold" type="button" class="btn sec sm" aria-pressed="false">N</button></div></div>
+<div class="pane" data-p="image" hidden><div class="row"><button id="addimg" type="button" class="btn sec">Escolher imagem</button></div><input id="imgfile" type="file" accept="image/png,image/jpeg,image/webp" hidden><p class="note">A imagem entra no meio da página. Arraste para o lugar e use Maior ou Menor.</p></div>
+<div class="pane" data-p="sign" hidden><canvas id="pad" class="pad" width="600" height="240" aria-label="Área para desenhar a assinatura"></canvas><div class="row"><button id="padclear" type="button" class="btn sec sm">Limpar</button><button id="padok" type="button" class="btn sm">Usar assinatura</button></div><p class="note">Desenhe com o dedo ou o mouse. Ela entra na página como imagem, para você arrastar.</p></div>
+<div class="pane" data-p="hl" hidden><div class="row"><span>Cor ${DOTS([["#FFE600", "Amarelo"], ["#5CE65C", "Verde"], ["#FF8FD0", "Rosa"]], "hl")}</span></div><p class="note">Arraste sobre o trecho que quer destacar.</p></div>
+<div class="pane" data-p="redact" hidden><p class="note">Arraste sobre o que quer esconder e escolha como:</p>
+<label class="opt"><input type="radio" name="rm" value="cover"> <span><b>Cobrir</b><br>Só cobre. O texto original continua no arquivo e pode ser copiado.<br><em>Recomendável para: esconder algo sem importância, como um rabisco, uma anotação ou um enfeite. O PDF continua leve e com o texto original.</em></span></label>
+<label class="opt"><input type="radio" name="rm" value="redact" checked> <span><b>Tarjar de verdade</b><br>Apaga o dado do arquivo. O resto continua selecionável. A página fica um pouco maior e com menos nitidez.<br><em>Recomendável para: dados que não podem vazar, como CPF, endereço e número de conta.</em></span></label></div>
+<p id="warn" class="note err" hidden>Você usou Cobrir: o texto que está embaixo continua dentro do arquivo e pode ser copiado. Para dado que não pode vazar, use Tarjar de verdade.</p>
+<div class="row"><button id="undo" type="button" class="btn sec">↩ Desfazer</button><button id="go" class="btn">Criar PDF</button></div></div>
+<p id="msg" class="note" role="status"></p><div id="res" class="list"></div></div>${privBadge}`,
+  steps: `<ol><li>Escolha o PDF e vá até a página que quer mexer.</li><li>Escolha a ferramenta: escreva um texto, ponha uma imagem ou assinatura, destaque um trecho ou esconda um dado. Arraste o que pôs para o lugar certo.</li><li>Toque em Criar PDF e baixe. O original não é alterado.</li></ol>`,
+  faqs: [
+    ["Dá para mudar o texto que já está no PDF?", "Ainda não. Dá para escrever por cima, destacar, cobrir e tarjar. Trocar o texto original fica para uma próxima versão."],
+    ["Qual a diferença entre Cobrir e Tarjar de verdade?", "Cobrir só põe uma tarja por cima: o texto de baixo continua no arquivo e pode ser copiado. Tarjar de verdade apaga o dado: a página vira imagem com o trecho preto e o resto do texto continua selecionável, mas fica um pouco maior e menos nítida."],
+    ["Quais letras posso usar no texto?", "Letras, números e acentos do português. Emojis e alfabetos como o grego ou o árabe ainda não funcionam."],
+    ["Meus arquivos são enviados para algum servidor?", "Não. Tudo acontece no seu navegador e o arquivo não sai do seu aparelho."],
+    ["Dá para editar PDF com senha?", "Ainda não. Tire a senha antes e tente de novo."],
+  ],
+  init: "initPdfEdit();",
+});
+
 const imgpdf = () => {
   const widget = `<div class="card"><div id="drop" class="drop" tabindex="0" role="button"><strong>Escolha ou arraste as imagens</strong><small>JPG, PNG ou WebP. Várias de uma vez, cada uma vira uma página</small></div>
 <input id="file" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
@@ -77,6 +108,6 @@ const pdfjpg = () => {
 };
 
 export function render(t) {
-  const p = { pdfmerge: merge, pdfsplit: split, pdforg: organize, imgpdf, pdfjpg }[t.kind]();
+  const p = { pdfmerge: merge, pdfsplit: split, pdforg: organize, pdfedit: edit, imgpdf, pdfjpg }[t.kind]();
   return toolPage(t, { ...p, others: others(t.slug) });
 }
