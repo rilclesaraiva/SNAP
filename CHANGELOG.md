@@ -6,7 +6,7 @@
 - Site indexável nas pesquisas (pedido do mantenedor, 18/12/2026): sai sem `noindex`, com `robots.txt` aberto, `sitemap.xml` e canonical no endereço do Cloudflare. Quando houver domínio próprio, a variável `SITE_URL` passa a valer.
 
 ### Added
-- Tag de verificação do Google Search Console no `<head>` de todas as páginas.
+- Tags de verificação do Google Search Console (duas contas Google) no `<head>` de todas as páginas.
 - Editar PDF (prévia aprovada pelo mantenedor em 18/12/2026): escrever texto (tamanho, cor, negrito), pôr imagem, desenhar assinatura, destacar (3 cores), Cobrir e Tarjar de verdade, mover e redimensionar o que foi posto, Desfazer. Cobrir só esconde (o texto continua no arquivo, com aviso na tela e depois de criar); Tarjar de verdade troca a página por imagem com o trecho em preto e recria uma camada de texto invisível só com o que sobrou, então o dado some do arquivo e o resto continua selecionável. As duas opções trazem "Recomendável para…". Não troca o texto original do PDF.
 - Organizar PDF: miniaturas das páginas, girar, tirar (com opção de voltar), mudar a ordem e criar um PDF novo; o original não é alterado. Primeira etapa do Editar PDF.
 - Juntar e Dividir viraram a mesma ferramenta do Organizar, numa tela só (aprovada em prévia SVG pelo mantenedor, 18/12/2026): vários PDFs, páginas em grade, toque para selecionar, botões de girar/tirar/mover nas selecionadas e quatro formas de salvar (um PDF só, só as selecionadas, um por página, por intervalos). As páginas /juntar-pdf/ e /dividir-pdf/ continuam como portas de entrada, já no modo certo. O código antigo de Juntar e Dividir foi removido.

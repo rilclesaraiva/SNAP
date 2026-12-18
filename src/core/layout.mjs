@@ -20,7 +20,7 @@ export function layout({ path, title, desc, body, ld, hero }) {
 <meta name="color-scheme" content="light dark"><meta name="theme-color" content="#1E1A16">
 <title>${title} | ${NAME}</title>
 <meta name="description" content="${desc}">
-${noindex}${canonical}<meta name="google-site-verification" content="${GOOGLE_VERIFICATION}">
+${noindex}${canonical}${GOOGLE_VERIFICATION.map((c) => `<meta name="google-site-verification" content="${c}">`).join("")}
 <meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:type" content="website">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">

@@ -3,8 +3,9 @@
 // e redirecionar o endereço antigo para o novo.
 export const NAME = "SNAP";
 export const SITE = (process.env.SITE_URL || "https://snap.saraivarilcle.workers.dev").replace(/\/$/, "");
-// Código público de verificação do Google Search Console (não é segredo; o Google exige a tag no site).
-export const GOOGLE_VERIFICATION = "3ks94wnrb8XRSgQZ63nTmygbgvo9AFs_g3OXSo30cbk";
+// Códigos públicos de verificação do Google Search Console (não são segredo; o Google exige a tag no site).
+// Um por conta Google que verifica o site; não remover enquanto a conta usar o Search Console.
+export const GOOGLE_VERIFICATION = ["3ks94wnrb8XRSgQZ63nTmygbgvo9AFs_g3OXSo30cbk", "7aAJ_P65Tb0QLPdXHFoX215rAf0FBIpOHd9gG-EgG_E"];
 export const CONTACT_EMAIL = "saraivarilcle@gmail.com";
 export const YEAR = new Date().getFullYear();
 export const TAGLINE = "O parceiro de quem faz acontecer";
