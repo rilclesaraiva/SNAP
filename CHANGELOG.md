@@ -4,6 +4,7 @@
 
 ### Added
 - Organizar PDF: miniaturas das páginas, girar, tirar (com opção de voltar), mudar a ordem e criar um PDF novo; o original não é alterado. Primeira etapa do Editar PDF.
+- Juntar e Dividir viraram a mesma ferramenta do Organizar, numa tela só (aprovada em prévia SVG pelo mantenedor, 18/12/2026): vários PDFs, páginas em grade, toque para selecionar, botões de girar/tirar/mover nas selecionadas e quatro formas de salvar (um PDF só, só as selecionadas, um por página, por intervalos). As páginas /juntar-pdf/ e /dividir-pdf/ continuam como portas de entrada, já no modo certo. O código antigo de Juntar e Dividir foi removido.
 
 ### Changed
 - Bibliotecas (HEIC, QR Code, pdf-lib, pdf.js) agora são hospedadas no próprio site em `/lib/`, em versões fixas e com licenças, sem depender do jsDelivr. Política de privacidade e README atualizados.
