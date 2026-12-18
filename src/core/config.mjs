@@ -1,7 +1,8 @@
-// Configuração do site. SITE_URL só é definido quando houver domínio próprio:
-// enquanto estiver vazio, o site sai com noindex e sem canonical/sitemap.
+// Configuração do site. Desde 18/12/2026 o site é indexável no endereço do Cloudflare.
+// Quando houver domínio próprio: criar a variável SITE_URL (ela vale mais que o padrão abaixo)
+// e redirecionar o endereço antigo para o novo.
 export const NAME = "SNAP";
-export const SITE = (process.env.SITE_URL || "").replace(/\/$/, "");
+export const SITE = (process.env.SITE_URL || "https://snap.saraivarilcle.workers.dev").replace(/\/$/, "");
 export const CONTACT_EMAIL = "saraivarilcle@gmail.com";
 export const YEAR = new Date().getFullYear();
 export const TAGLINE = "O parceiro de quem faz acontecer";

@@ -49,9 +49,12 @@ test("app.js é JavaScript válido e expõe as ferramentas e a busca", () => {
   for (const fn of ["initConverter", "initCompress", "initQR", "initPdfOrganize", "initPdfEdit", "initImgPdf", "initPdfJpg"]) assert.ok(code.includes(`window.${fn}`), fn);
 });
 
-test("sem domínio configurado o site sai com noindex e robots fechado", () => {
-  assert.match(read("robots.txt"), /Disallow: \//);
-  assert.match(read("index.html"), /noindex/);
+test("o site é indexável: robots aberto, sitemap com as ferramentas e canonical", () => {
+  assert.match(read("robots.txt"), /Allow: \//);
+  assert.doesNotMatch(read("robots.txt"), /Disallow: \//);
+  assert.doesNotMatch(read("index.html"), /noindex/);
+  assert.match(read("sitemap.xml"), /\/editar-pdf\//);
+  assert.match(read("editar-pdf/index.html"), /rel="canonical" href="https:\/\/snap\.saraivarilcle\.workers\.dev\/editar-pdf\/"/);
 });
 
 test("cada página de ferramenta tem os dois espaços de anúncio", () => {

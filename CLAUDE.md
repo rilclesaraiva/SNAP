@@ -37,7 +37,7 @@ Gerador estático em `src/build.mjs`: monta as páginas a partir de `data/tools.
 (catálogo) e dos módulos de `features/` (uma pasta por tipo de ferramenta: `page.mjs`
 gera o HTML, `client.js` roda no navegador). `core/` tem layout, CSS e auxiliares de
 navegador; o build junta `core/client.js` e os `client.js` das features num único `app.js`.
-Domínio ainda não existe: sem `SITE_URL`, o site sai com `noindex` e `robots.txt` fechado.
+Domínio ainda não existe: sem `SITE_URL`, o site usa o endereço do Cloudflare como canonical e no sitemap.
 
 ## Regras de estrutura
 - Feature não importa outra feature; o compartilhado sobe para core/data.
@@ -108,7 +108,7 @@ Domínio ainda não existe: sem `SITE_URL`, o site sai com `noindex` e `robots.t
 - Nenhuma afirmação sem respaldo: o que README e páginas dizem precisa ser verdade no código.
 
 ## Decisões mantidas (não propor mudar sem o mantenedor pedir)
-- Site em `noindex` até haver domínio próprio (17/12/2026): evita indexar o endereço provisório.
+- Indexação (18/12/2026, pedido do mantenedor; antes era `noindex` até haver domínio): o site é indexável no endereço do Cloudflare (`snap.saraivarilcle.workers.dev`, padrão em `src/core/config.mjs`). Com domínio próprio, definir `SITE_URL` e redirecionar o endereço antigo para o novo, para não duplicar nem perder posição.
 - Bibliotecas de terceiros (18/12/2026): hospedadas no próprio site, sem CDN. Arquivos sem alteração em `src/vendor/` (versões fixas e licenças em `LEIAME.md`), publicados em `/lib/`: heic2any 0.0.4 (MIT), qrcode-generator 1.4.4 (MIT), pdf-lib 1.17.1 (MIT), pdf.js 3.11.174 (Apache-2.0, última versão em UMD). Nova biblioteca → mesmo esquema + política de privacidade.
 
 ## Decisões recusadas (não propor de novo sem o mantenedor pedir)
@@ -128,6 +128,7 @@ Domínio ainda não existe: sem `SITE_URL`, o site sai com `noindex` e `robots.t
 - Pedido real de uso (colega do mantenedor): comprimir, juntar, editar e Word para PDF;
   reclamação dos sites concorrentes: limite de usos e cobrança de R$ 20 por mês.
 - Depois: calculadoras brasileiras (rescisão, férias, 13º), após confirmar as tabelas de 2026.
+- Falta o dono do site cadastrar o endereço no Google Search Console e enviar o `sitemap.xml` (tarefa manual do mantenedor).
 - Domínio ainda não registrado; nenhuma rede de anúncios ativa (espaços `AD(1)` e `AD(2)`
   nas páginas e `<!-- ADS-HEAD -->` no layout). Planejado: Adsterra ou Monetag primeiro,
   AdSense com ~20 páginas e domínio próprio.
