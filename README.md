@@ -8,7 +8,8 @@ Ferramentas simples de conversão, grátis e sem cadastro, que funcionam no seu 
 - PNG, JPG e WebP: conversões entre eles
 - Comprimir imagem (JPG, PNG e WebP), com qualidade e tamanho ajustáveis
 - Gerador de QR Code em JPG, PNG e SVG, sempre com fundo branco
-- Em breve: ferramentas de PDF (juntar, dividir, comprimir e editar)
+- PDF: Organizar (juntar, dividir, girar, tirar e reordenar páginas, numa tela só), Imagem para PDF e PDF para JPG
+- Em breve: editar PDF (texto, imagem, assinatura e destaque)
 
 ## Privacidade e permissões
 
