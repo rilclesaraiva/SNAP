@@ -58,9 +58,14 @@ async function download(blob, name) {
     } catch (e) { url = null; }
   }
   if (!url) { url = URL.createObjectURL(blob.type === "application/pdf" ? new Blob([blob], { type: "application/octet-stream" }) : blob); revoke = true; }
-  a.href = url;
-  // Pelo service worker a navegação já vira download (cabeçalho de anexo); o atributo download faria o navegador pular o worker.
-  if (revoke) a.download = name;
+  if (!revoke) {
+    // Pelo service worker: iframe oculto, para o navegador baixar sem navegar a página nem abrir outra aba.
+    const f = document.createElement("iframe");
+    f.hidden = true; f.src = url; document.body.appendChild(f);
+    setTimeout(() => f.remove(), 60000);
+    return;
+  }
+  a.href = url; a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
   if (revoke) setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
