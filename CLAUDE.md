@@ -122,8 +122,8 @@ Domínio ainda não existe: sem `SITE_URL`, o site sai com `noindex` e `robots.t
 - Novo visual no ar (17/12/2026, aprovado pelo mantenedor). Castor removido: o ícone, o logo e o início usam a palavra SNAP
   (o mantenedor dispensou a prévia em SVG para esta troca). Não propor mascote de novo sem ele pedir.
   Editar PDF e as calculadoras aparecem como "Em breve" na home até existirem.
-- Foco: ferramentas de PDF. Feitos em 17/12/2026: juntar, dividir, imagem para PDF e PDF para JPG. Falta editar
-  (texto, imagem, assinatura, destaque, girar, apagar páginas).
+- Foco: ferramentas de PDF. Feitos em 17/12/2026: juntar, dividir, imagem para PDF e PDF para JPG. Em 18/12/2026: Organizar PDF
+  (girar, apagar, reordenar). Falta editar (texto, imagem, assinatura, destaque; Cobrir só com aviso forte de que o texto original continua no arquivo).
   Word para PDF só para documentos simples, depois.
 - Pedido real de uso (colega do mantenedor): comprimir, juntar, editar e Word para PDF;
   reclamação dos sites concorrentes: limite de usos e cobrança de R$ 20 por mês.

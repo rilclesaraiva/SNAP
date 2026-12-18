@@ -42,6 +42,25 @@ const split = () => {
   return { widget, steps, faqs, init: "initPdfSplit();" };
 };
 
+const organize = () => {
+  const widget = `<div class="card"><div id="drop" class="drop" tabindex="0" role="button"><strong>Escolha ou arraste um PDF</strong><small>Um arquivo por vez</small></div>
+<input id="file" type="file" accept="application/pdf,.pdf" hidden>
+<div id="opts" hidden><div id="info" class="note"></div>
+<div class="row"><button id="rotall" type="button" class="btn sec sm">↻ Girar todas</button><button id="reset" type="button" class="btn sec sm">Restaurar tudo</button></div>
+<div id="grid" class="thumbs org" aria-label="Páginas do PDF"></div>
+<p class="note">↻ gira a página, ✕ tira, ‹ e › mudam a ordem. Nada é apagado até você criar o PDF.</p>
+<p id="count" class="note" role="status"></p>
+<div class="row"><button id="go" class="btn">Criar PDF</button></div></div>
+<p id="msg" class="note" role="status"></p><div id="res" class="list"></div></div>${privBadge}`;
+  const steps = `<ol><li>Escolha o PDF. As páginas aparecem em miniatura.</li><li>Gire, tire ou mude de lugar as páginas que quiser. Dá para desfazer com ↩ ou Restaurar tudo.</li><li>Toque em Criar PDF e baixe o arquivo novo. O original não é alterado.</li></ol>`;
+  const faqs = [
+    ["O PDF original é alterado?", "Não. O SNAP cria um arquivo novo, com as páginas na ordem e na posição que você escolheu."],
+    ["Meus arquivos são enviados para algum servidor?", "Não. Tudo acontece no seu navegador e o arquivo não sai do seu aparelho."],
+    ["Dá para organizar PDF com senha?", "Ainda não. Tire a senha e tente de novo."],
+  ];
+  return { widget, steps, faqs, init: "initPdfOrganize();" };
+};
+
 const imgpdf = () => {
   const widget = `<div class="card"><div id="drop" class="drop" tabindex="0" role="button"><strong>Escolha ou arraste as imagens</strong><small>JPG, PNG ou WebP. Várias de uma vez, cada uma vira uma página</small></div>
 <input id="file" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
@@ -74,6 +93,6 @@ const pdfjpg = () => {
 };
 
 export function render(t) {
-  const p = { pdfmerge: merge, pdfsplit: split, imgpdf, pdfjpg }[t.kind]();
+  const p = { pdfmerge: merge, pdfsplit: split, pdforg: organize, imgpdf, pdfjpg }[t.kind]();
   return toolPage(t, { ...p, others: others(t.slug) });
 }

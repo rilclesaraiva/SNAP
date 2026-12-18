@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added
+- Organizar PDF: miniaturas das páginas, girar, tirar (com opção de voltar), mudar a ordem e criar um PDF novo; o original não é alterado. Primeira etapa do Editar PDF.
+
 ### Changed
 - Bibliotecas (HEIC, QR Code, pdf-lib, pdf.js) agora são hospedadas no próprio site em `/lib/`, em versões fixas e com licenças, sem depender do jsDelivr. Política de privacidade e README atualizados.
 - Dividir PDF abre direto na aba Páginas, com Selecionar páginas marcado (a aba Intervalo vem depois).

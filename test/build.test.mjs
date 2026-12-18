@@ -46,7 +46,7 @@ test("atributo hidden continua escondendo botões (regressão)", () => {
 test("app.js é JavaScript válido e expõe as ferramentas e a busca", () => {
   const code = read("app.js");
   new vm.Script(code); // lança erro se houver sintaxe inválida
-  for (const fn of ["initConverter", "initCompress", "initQR", "initPdfMerge", "initPdfSplit", "initImgPdf", "initPdfJpg"]) assert.ok(code.includes(`window.${fn}`), fn);
+  for (const fn of ["initConverter", "initCompress", "initQR", "initPdfMerge", "initPdfSplit", "initPdfOrganize", "initImgPdf", "initPdfJpg"]) assert.ok(code.includes(`window.${fn}`), fn);
 });
 
 test("sem domínio configurado o site sai com noindex e robots fechado", () => {
@@ -112,7 +112,7 @@ test("as páginas de PDF carregam a pdf-lib de versão fixa e existem na home", 
 
 test("ferramentas de PDF ficam na categoria PDF, na ordem certa", () => {
   const pdf = tools.filter((t) => t.cat === "pdf").map((t) => t.slug);
-  assert.deepEqual(pdf, ["juntar-pdf", "dividir-pdf", "imagem-para-pdf", "pdf-para-jpg"]);
+  assert.deepEqual(pdf, ["juntar-pdf", "dividir-pdf", "organizar-pdf", "imagem-para-pdf", "pdf-para-jpg"]);
   assert.equal(tools.filter((t) => t.cat === "img").some((t) => /pdf/.test(t.slug)), false);
 });
 

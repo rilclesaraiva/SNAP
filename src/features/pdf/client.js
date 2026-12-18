@@ -348,3 +348,94 @@ window.initPdfJpg = function () {
   });
   all.addEventListener("click", () => batch.all());
 };
+
+// ---- Organizar PDF: girar, apagar e reordenar páginas ----
+window.initPdfOrganize = function () {
+  const drop = $("#drop"), input = $("#file"), opts = $("#opts"), info = $("#info"), grid = $("#grid"), go = $("#go"), msg = $("#msg"), res = $("#res"), count = $("#count");
+  let file = null, pdfd = null, n = 0, gen = 0, pages = [], io = null, queue = [], busy = false;
+  function say(t, err) { msg.textContent = t || ""; msg.className = "note" + (err ? " err" : ""); }
+  async function pump() {
+    if (busy) return; busy = true;
+    const my = gen;
+    while (queue.length && my === gen) {
+      const p = queue.shift(), rot = p.rot;
+      try {
+        const page = await pdfd.getPage(p.i + 1), r = (page.rotate + rot) % 360, v1 = page.getViewport({ scale: 1, rotation: r });
+        const v = page.getViewport({ scale: (170 * Math.min(window.devicePixelRatio || 1, 2)) / Math.max(v1.width, v1.height), rotation: r });
+        p.cv.width = Math.round(v.width); p.cv.height = Math.round(v.height);
+        const ctx = p.cv.getContext("2d"); ctx.fillStyle = "#F7F5EE"; ctx.fillRect(0, 0, p.cv.width, p.cv.height);
+        await page.render({ canvasContext: ctx, viewport: v }).promise;
+        p.shown = rot;
+      } catch (e) { /* a miniatura falhou; o número continua aparecendo */ }
+    }
+    busy = false;
+  }
+  function want(p) { if (pdfd && p.vis && p.shown !== p.rot && !queue.includes(p)) { queue.push(p); pump(); } }
+  function paint() {
+    const kept = pages.filter((p) => !p.del).length;
+    pages.forEach((p, k) => {
+      p.el.classList.toggle("gone", p.del);
+      $(".pn", p.el).textContent = (k + 1) + (p.rot ? " · " + p.rot + "°" : "");
+      p.btns.left.disabled = k === 0; p.btns.right.disabled = k === pages.length - 1;
+      p.btns.del.textContent = p.del ? "↩" : "✕"; p.btns.del.setAttribute("aria-label", p.del ? "Voltar a página" : "Tirar a página");
+      p.btns.rot.disabled = p.del;
+    });
+    grid.replaceChildren(...pages.map((p) => p.el));
+    count.className = "note" + (kept ? "" : " err");
+    count.textContent = kept ? "O PDF novo terá " + kept + " de " + n + " página" + (n === 1 ? "" : "s") + "." : "Mantenha pelo menos uma página.";
+    go.disabled = !kept;
+  }
+  function make(i) {
+    const p = { i, rot: 0, del: false, vis: false, shown: -1 };
+    const el = document.createElement("div"); el.className = "th pg";
+    el.innerHTML = '<div class="pgbox"><canvas width="120" height="170"></canvas></div><div class="pn"></div><div class="acts"></div>';
+    p.el = el; p.cv = $("canvas", el);
+    const mk = (t, label, fn) => { const b = smallBtn(t, label, fn); return b; };
+    p.btns = {
+      left: mk("‹", "Mover para antes", () => { const k = pages.indexOf(p); if (k > 0) { [pages[k - 1], pages[k]] = [pages[k], pages[k - 1]]; paint(); } }),
+      rot: mk("↻", "Girar a página", () => { p.rot = (p.rot + 90) % 360; want(p); paint(); }),
+      del: mk("✕", "Tirar a página", () => { p.del = !p.del; paint(); }),
+      right: mk("›", "Mover para depois", () => { const k = pages.indexOf(p); if (k < pages.length - 1) { [pages[k + 1], pages[k]] = [pages[k], pages[k + 1]]; paint(); } }),
+    };
+    $(".acts", el).append(p.btns.left, p.btns.rot, p.btns.del, p.btns.right);
+    return p;
+  }
+  function build() {
+    if (io) io.disconnect(); queue = [];
+    pages = Array.from({ length: n }, (_, i) => make(i));
+    paint(); grid.scrollTop = 0;
+    if (!pdfd || !("IntersectionObserver" in window)) return;
+    io = new IntersectionObserver((es) => es.forEach((e) => { const p = pages.find((x) => x.el === e.target); if (p && e.isIntersecting) { p.vis = true; io.unobserve(e.target); want(p); } }), { root: grid, rootMargin: "300px" });
+    pages.forEach((p) => io.observe(p.el));
+  }
+  $("#rotall").addEventListener("click", () => { pages.forEach((p) => { p.rot = (p.rot + 90) % 360; want(p); }); paint(); });
+  $("#reset").addEventListener("click", () => { pages.sort((a, b) => a.i - b.i); pages.forEach((p) => { p.rot = 0; p.del = false; want(p); }); paint(); });
+
+  setupDrop(drop, input, async (files) => {
+    const f = files[0]; if (!f) return;
+    if (!/\.pdf$/i.test(f.name) && f.type !== "application/pdf") { say("“" + f.name + "” não é um PDF.", true); return; }
+    say("Lendo o arquivo…"); res.replaceChildren(); gen++;
+    try {
+      const d = await openPdf(f); file = f; n = d.getPageCount(); pdfd = null;
+      try { const lib = await pdfJs(); pdfd = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise; } catch (e) { pdfd = null; }
+      info.textContent = f.name + " · " + n + " página" + (n === 1 ? "" : "s") + " · " + fmtSize(f.size);
+      build(); opts.hidden = false; say(pdfd ? "" : "Não consegui carregar a visualização das páginas, mas dá para organizar normalmente.");
+    } catch (e) { file = null; opts.hidden = true; say(e.message, true); }
+  });
+
+  go.addEventListener("click", async () => {
+    if (!file) return;
+    go.disabled = true; res.replaceChildren(); say("Criando o PDF…");
+    try {
+      const { PDFDocument, degrees } = await pdfLib();
+      const src = await openPdf(file), out = await PDFDocument.create(), keep = pages.filter((p) => !p.del);
+      const copied = await out.copyPages(src, keep.map((p) => p.i));
+      copied.forEach((c, k) => { const pg = out.addPage(c); if (keep[k].rot) pg.setRotation(degrees((pg.getRotation().angle + keep[k].rot) % 360)); });
+      const blob = pdfBlob(await out.save()), name = baseName(file.name) + "-organizado.pdf";
+      const b = document.createElement("button"); b.className = "btn"; b.textContent = "Baixar"; b.onclick = () => download(blob, name);
+      res.append(pdfRow(name, keep.length + " página" + (keep.length === 1 ? "" : "s") + " · " + fmtSize(blob.size), [b]));
+      say("Pronto.");
+    } catch (e) { say(e.message || "Erro ao criar o PDF.", true); }
+    paint();
+  });
+};
