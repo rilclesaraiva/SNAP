@@ -193,3 +193,5 @@ h1{font-size:28px}
 .opt:has(input:checked){border-color:var(--amb);background:var(--tint)}
 .opt em{display:block;margin-top:6px;font-style:normal;color:var(--mut)}
 .note.err{color:var(--err)}
+.lobar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin:10px 0}
+.lobar i{display:block;height:100%;width:0;background:var(--amb);transition:width .2s}

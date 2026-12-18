@@ -23,5 +23,8 @@ self.addEventListener("fetch", (e) => {
     "Content-Disposition": `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(f.name)}`,
     "X-Content-Type-Options": "nosniff",
     "Cache-Control": "no-store",
+    // Páginas com isolamento de origem (Word para PDF) só aceitam iframe com estes cabeçalhos.
+    "Cross-Origin-Embedder-Policy": "require-corp",
+    "Cross-Origin-Resource-Policy": "same-origin",
   } }));
 });

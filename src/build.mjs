@@ -8,11 +8,12 @@ import { render as renderConvert } from "./features/convert/page.mjs";
 import { render as renderCompress } from "./features/compress/page.mjs";
 import { render as renderQr } from "./features/qr/page.mjs";
 import { render as renderPdf } from "./features/pdf/page.mjs";
+import { render as renderWord } from "./features/word/page.mjs";
 import { render as renderPages } from "./features/pages/page.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (p) => readFileSync(join(here, p), "utf8");
-const renderers = { conv: renderConvert, compress: renderCompress, qr: renderQr, pdfmerge: renderPdf, pdfsplit: renderPdf, pdforg: renderPdf, pdfedit: renderPdf, imgpdf: renderPdf, pdfjpg: renderPdf };
+const renderers = { conv: renderConvert, compress: renderCompress, qr: renderQr, pdfmerge: renderPdf, pdfsplit: renderPdf, pdforg: renderPdf, pdfedit: renderPdf, wordpdf: renderWord, imgpdf: renderPdf, pdfjpg: renderPdf };
 
 export function build(out = "dist") {
   rmSync(out, { recursive: true, force: true });
@@ -28,7 +29,7 @@ export function build(out = "dist") {
   write("favicon.svg", read("core/icon.svg"));
 
   // Bibliotecas de terceiros hospedadas aqui (versões fixas, sem CDN).
-  for (const [dir, to] of [["vendor", "lib"], ["vendor/licenses", "lib/licenses"]]) {
+  for (const [dir, to] of [["vendor", "lib"], ["vendor/licenses", "lib/licenses"], ["vendor/lo", "lib/lo"]]) {
     mkdirSync(join(out, to), { recursive: true });
     for (const f of readdirSync(join(here, dir), { withFileTypes: true }).filter((d) => d.isFile() && !/\.md$/i.test(d.name) || dir.endsWith("licenses") && d.isFile())) {
       copyFileSync(join(here, dir, f.name), join(out, to, f.name)); written.push(to + "/" + f.name);
@@ -54,14 +55,18 @@ export function build(out = "dist") {
   }
 
   // app.js: auxiliares do core + o client.js de cada feature, num único escopo.
-  const clients = ["core/client.js", "features/convert/client.js", "features/compress/client.js", "features/qr/client.js", "features/pdf/client.js"];
+  const clients = ["core/client.js", "features/convert/client.js", "features/compress/client.js", "features/qr/client.js", "features/pdf/client.js", "features/word/client.js"];
   write("app.js", `(function () {\n${clients.map(read).join("\n")}\n})();\n`);
 
   for (const t of tools) write(`${t.slug}/index.html`, renderers[t.kind](t));
   for (const p of renderPages()) write(p.path, p.html);
 
   // Cabeçalhos de segurança (arquivo _headers dos assets do Cloudflare).
-  write("_headers", "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n");
+  // Word para PDF roda o LibreOffice em WebAssembly com threads: precisa de isolamento de origem (COOP/COEP) só nessa página e nos arquivos dela.
+  const iso = "  Cross-Origin-Opener-Policy: same-origin\n  Cross-Origin-Embedder-Policy: require-corp\n";
+  write("_headers", "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n"
+    + "/word-para-pdf/*\n" + iso + "/lib/lo/*\n" + iso + "  Cache-Control: public, max-age=31536000, immutable\n"
+    + "/lo/*\n" + iso + "  Cache-Control: public, max-age=31536000, immutable\n");
 
   if (SITE) {
     write("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);

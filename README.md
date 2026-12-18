@@ -8,12 +8,13 @@ Ferramentas simples de conversão, grátis e sem cadastro, que funcionam no seu 
 - PNG, JPG e WebP: conversões entre eles
 - Comprimir imagem (JPG, PNG e WebP), com qualidade e tamanho ajustáveis
 - Gerador de QR Code em JPG, PNG e SVG, sempre com fundo branco
+- Word para PDF (DOCX, DOC, ODT e RTF) com o LibreOffice em WebAssembly, no navegador; o conversor (cerca de 75 MB) é baixado na primeira vez e fica no cache do navegador
 - PDF: Organizar (juntar, dividir, girar, tirar e reordenar páginas, numa tela só), Imagem para PDF e PDF para JPG
 - Editar PDF: escrever texto, pôr imagem e assinatura, destacar e esconder trechos (Cobrir ou Tarjar de verdade); não muda o texto original do PDF
 
 ## Privacidade e permissões
 
-As conversões acontecem no navegador. Os arquivos que você escolhe nas ferramentas não são enviados para o nosso servidor. As bibliotecas de código usadas (pdf-lib, pdf.js, heic2any e qrcode-generator) ficam hospedadas no próprio site, em `src/vendor/`, em versões fixas e sem alteração. O site é mantido com anúncios de terceiros, que podem usar cookies.
+As conversões acontecem no navegador. Os arquivos que você escolhe nas ferramentas não são enviados para o nosso servidor. As bibliotecas de código usadas (pdf-lib, pdf.js, heic2any, qrcode-generator e o LibreOffice WASM) ficam hospedadas no próprio site, em versões fixas e sem alteração (`src/vendor/`; os dois arquivos grandes do LibreOffice vêm do npm no CI, por `scripts/lo-pack.mjs`, com SHA-256 conferido). O site é mantido com anúncios de terceiros, que podem usar cookies.
 
 ## 🤖 Feito com IA ("vibe coding")
 

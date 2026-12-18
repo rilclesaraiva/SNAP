@@ -37,6 +37,14 @@ jobs:
           set -o pipefail
           eval "$TEST_CMD" 2>&1 | tee build.log
 
+      # Word para PDF: baixa o LibreOffice WASM do npm (versão e SHA-256 fixos), comprime e corta em pedaços de 20 MiB
+      # (o Cloudflare aceita no máximo 25 MiB por arquivo). Roda depois do zip de teste para o artefato não carregar 75 MB.
+      - name: Empacotar o LibreOffice (Word para PDF)
+        shell: bash
+        run: |
+          set -o pipefail
+          node scripts/lo-pack.mjs dist 2>&1 | tee -a build.log
+
       - name: Publicar no Cloudflare (pulado se não houver secrets)
         shell: bash
         run: |

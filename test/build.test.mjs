@@ -46,7 +46,7 @@ test("atributo hidden continua escondendo botões (regressão)", () => {
 test("app.js é JavaScript válido e expõe as ferramentas e a busca", () => {
   const code = read("app.js");
   new vm.Script(code); // lança erro se houver sintaxe inválida
-  for (const fn of ["initConverter", "initCompress", "initQR", "initPdfOrganize", "initPdfEdit", "initImgPdf", "initPdfJpg"]) assert.ok(code.includes(`window.${fn}`), fn);
+  for (const fn of ["initConverter", "initCompress", "initQR", "initPdfOrganize", "initPdfEdit", "initWordPdf", "initImgPdf", "initPdfJpg"]) assert.ok(code.includes(`window.${fn}`), fn);
 });
 
 test("o site é indexável: robots aberto, sitemap com as ferramentas e canonical", () => {
@@ -109,7 +109,7 @@ test("as páginas de PDF carregam a pdf-lib de versão fixa e existem na home", 
 
 test("ferramentas de PDF ficam na categoria PDF, na ordem certa", () => {
   const pdf = tools.filter((t) => t.cat === "pdf").map((t) => t.slug);
-  assert.deepEqual(pdf, ["juntar-pdf", "dividir-pdf", "organizar-pdf", "editar-pdf", "imagem-para-pdf", "pdf-para-jpg"]);
+  assert.deepEqual(pdf, ["word-para-pdf", "juntar-pdf", "dividir-pdf", "organizar-pdf", "editar-pdf", "imagem-para-pdf", "pdf-para-jpg"]);
   assert.equal(tools.filter((t) => t.cat === "img").some((t) => /pdf/.test(t.slug)), false);
 });
 
@@ -117,4 +117,25 @@ test("as bibliotecas são hospedadas no site, sem CDN de terceiros", () => {
   for (const f of ["heic2any-0.0.4.min.js", "qrcode-generator-1.4.4.js", "pdf-lib-1.17.1.min.js", "pdfjs-3.11.174.min.js", "pdfjs-worker-3.11.174.min.js"]) assert.ok(files.includes("lib/" + f), f);
   assert.doesNotMatch(read("app.js"), /jsdelivr|unpkg|cdnjs/);
   assert.ok(files.includes("lib/licenses/pdfjs-Apache-2.0.txt") && files.includes("lib/licenses/pdf-lib-MIT.md"));
+});
+
+test("Word para PDF: isolamento só na página e nos arquivos dela, sem regras que se sobreponham", () => {
+  const h = read("_headers");
+  const rules = [...h.matchAll(/^(\/\S+)\n((?:  .+\n?)+)/gm)].map((m) => ({ path: m[1], body: m[2] }));
+  const iso = rules.filter((r) => /Cross-Origin-Embedder-Policy/.test(r.body)).map((r) => r.path).sort();
+  assert.deepEqual(iso, ["/lib/lo/*", "/lo/*", "/word-para-pdf/*"]);
+  // Dois padrões casando a mesma URL fariam o Cloudflare repetir o cabeçalho (valor inválido): nenhum pode ser prefixo de outro.
+  for (const a of iso) for (const b of iso) if (a !== b) assert.ok(!b.startsWith(a.replace(/\*$/, "")), `${a} cobre ${b}`);
+  assert.doesNotMatch(read("index.html"), /Cross-Origin/);
+});
+
+test("Word para PDF: página, conversor (versão e bibliotecas) e aviso de memória", () => {
+  const page = read("word-para-pdf/index.html");
+  assert.match(page, /initWordPdf\(\)/);
+  assert.match(page, /75 MB/);
+  for (const f of ["browser.js", "browser.worker.global.js", "soffice.js", "soffice.worker.js"]) assert.ok(files.includes(`lib/lo/${f}`), f);
+  const code = readFileSync(new URL("../scripts/lo-pack.mjs", import.meta.url), "utf8");
+  assert.match(code, /VERSION = "2\.7\.2"/);
+  assert.match(code, /PART = 20 \* 1024 \* 1024/); // menor que o limite de 25 MiB por arquivo do Cloudflare
+  assert.match(read("privacidade/index.html"), /LibreOffice/);
 });
