@@ -1,5 +1,5 @@
 // Layout comum a todas as páginas. Sem regra de negócio.
-import { NAME, SITE, YEAR, TAGLINE, SLOGAN, SUPPORT_URL, REPO_URL } from "./config.mjs";
+import { NAME, SITE, YEAR, TAGLINE, SLOGAN, SUPPORT_URL, REPO_URL, GOOGLE_VERIFICATION } from "./config.mjs";
 import { sprite, icon, wordmark } from "./icons.mjs";
 
 export const AD = (n) => `<div class="ad-slot" data-slot="${n}"><!-- ANÚNCIO ${n} --></div>`;
@@ -20,7 +20,7 @@ export function layout({ path, title, desc, body, ld, hero }) {
 <meta name="color-scheme" content="light dark"><meta name="theme-color" content="#1E1A16">
 <title>${title} | ${NAME}</title>
 <meta name="description" content="${desc}">
-${noindex}${canonical}
+${noindex}${canonical}<meta name="google-site-verification" content="${GOOGLE_VERIFICATION}">
 <meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:type" content="website">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
