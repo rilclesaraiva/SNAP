@@ -37,7 +37,7 @@ Gerador estático em `src/build.mjs`: monta as páginas a partir de `data/tools.
 (catálogo) e dos módulos de `features/` (uma pasta por tipo de ferramenta: `page.mjs`
 gera o HTML, `client.js` roda no navegador). `core/` tem layout, CSS e auxiliares de
 navegador; o build junta `core/client.js` e os `client.js` das features num único `app.js`.
-Domínio ainda não existe: sem `SITE_URL`, o site usa o endereço do Cloudflare como canonical e no sitemap.
+Domínio: snapfacil.com.br (padrão em `config.mjs`); `SITE_URL` só se o domínio mudar.
 
 ## Regras de estrutura
 - Feature não importa outra feature; o compartilhado sobe para core/data.
@@ -108,7 +108,7 @@ Domínio ainda não existe: sem `SITE_URL`, o site usa o endereço do Cloudflare
 - Nenhuma afirmação sem respaldo: o que README e páginas dizem precisa ser verdade no código.
 
 ## Decisões mantidas (não propor mudar sem o mantenedor pedir)
-- Indexação (18/12/2026, pedido do mantenedor; antes era `noindex` até haver domínio): o site é indexável no endereço do Cloudflare (`snap.saraivarilcle.workers.dev`, padrão em `src/core/config.mjs`). Com domínio próprio, definir `SITE_URL` e redirecionar o endereço antigo para o novo, para não duplicar nem perder posição.
+- Indexação (18/12/2026, pedido do mantenedor; antes era `noindex` até haver domínio): o site é indexável. Domínio próprio desde 18/12/2026: **snapfacil.com.br** (Registro.br, DNS na Cloudflare, plano Free), padrão de `SITE` em `src/core/config.mjs` (canonical e sitemap). O domínio foi ligado ao Worker `snap` por API (não está no `wrangler.jsonc`). `www.snapfacil.com.br` redireciona (301) para o domínio sem www por uma regra de redirecionamento da zona (registro DNS `www` com proxy). O endereço antigo `snap.saraivarilcle.workers.dev` continua abrindo o site, SEM redirecionamento (escolha do mantenedor, 18/12/2026): redirecionar exigiria um Worker na frente de todas as visitas, e o plano gratuito limita 100 mil por dia. Se o tráfego crescer, reavaliar.
 - Bibliotecas de terceiros (18/12/2026): hospedadas no próprio site, sem CDN. Arquivos sem alteração em `src/vendor/` (versões fixas e licenças em `LEIAME.md`), publicados em `/lib/`: heic2any 0.0.4 (MIT), qrcode-generator 1.4.4 (MIT), pdf-lib 1.17.1 (MIT), pdf.js 3.11.174 (Apache-2.0, última versão em UMD). Nova biblioteca → mesmo esquema + política de privacidade.
 - Word para PDF (18/12/2026, escolha do mantenedor: no navegador, não em servidor): LibreOffice WASM (`@matbee/libreoffice-converter` 2.7.2, MPL-2.0). Os 4 arquivos pequenos ficam em `src/vendor/lo/` (`/lib/lo/`); os grandes (`soffice.wasm` 147 MB e `soffice.data` 100 MB) não cabem no repositório nem no limite de 25 MiB por arquivo do Cloudflare: `scripts/lo-pack.mjs` (rodado no CI antes do deploy) baixa o pacote do npm, confere o SHA-256, comprime e corta em pedaços de 8 MiB em `/lo/<versão>/` (≈75 MiB no total; a versão no caminho permite cache `immutable`). A página tem dois passos (aprovados em prévia, 18/12/2026): 1) baixar o conversor, por botão, 6 pedaços em paralelo com descompressão simultânea; 2) converter, liberado quando pronto. O navegador guarda no Cache API (`snap-libreoffice-<versão>`) e, na visita seguinte, pula o passo 1. `LO_VER` em `src/features/word/client.js` tem de ser igual a `VERSION` de `scripts/lo-pack.mjs` (um teste confere). Só a página `/word-para-pdf/` e os arquivos dela têm COOP/COEP (`_headers`): as regras não podem se sobrepor, senão o Cloudflare junta o mesmo cabeçalho e ele deixa de valer. O service worker de downloads responde com COEP/CORP por causa disso. Memória: pico perto de 1,6 GB no Chrome; no celular fraco pode travar (aviso na página).
 
@@ -130,7 +130,7 @@ Domínio ainda não existe: sem `SITE_URL`, o site usa o endereço do Cloudflare
   reclamação dos sites concorrentes: limite de usos e cobrança de R$ 20 por mês.
 - Depois: calculadoras brasileiras (rescisão, férias, 13º), após confirmar as tabelas de 2026.
 - Falta o dono do site cadastrar o endereço no Google Search Console e enviar o `sitemap.xml` (tarefa manual do mantenedor).
-- Domínio ainda não registrado; nenhuma rede de anúncios ativa (espaços `AD(1)` e `AD(2)`
+- Domínio registrado em 18/12/2026 (snapfacil.com.br, renovação anual no Registro.br, cerca de R$ 40). Search Console do domínio novo: tarefa do mantenedor (propriedade "Prefixo do URL" https://snapfacil.com.br, a mesma tag HTML serve, e enviar o sitemap). Nenhuma rede de anúncios ativa (espaços `AD(1)` e `AD(2)`
   nas páginas e `<!-- ADS-HEAD -->` no layout). Planejado: Adsterra ou Monetag primeiro,
   AdSense com ~20 páginas e domínio próprio.
 - O Worker antigo `converte-local` foi apagado em 17/12/2026, com o ok do mantenedor. Existe também um Worker `busbus` na conta, que não é do SNAP: não mexer sem o mantenedor pedir.

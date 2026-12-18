@@ -54,7 +54,7 @@ test("o site é indexável: robots aberto, sitemap com as ferramentas e canonica
   assert.doesNotMatch(read("robots.txt"), /Disallow: \//);
   assert.doesNotMatch(read("index.html"), /noindex/);
   assert.match(read("sitemap.xml"), /\/editar-pdf\//);
-  assert.match(read("editar-pdf/index.html"), /rel="canonical" href="https:\/\/snap\.saraivarilcle\.workers\.dev\/editar-pdf\/"/);
+  assert.match(read("editar-pdf/index.html"), /rel="canonical" href="https:\/\/snapfacil\.com\.br\/editar-pdf\/"/);
 });
 
 test("cada página de ferramenta tem os dois espaços de anúncio", () => {
