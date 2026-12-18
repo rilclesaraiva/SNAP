@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Changed
+- Bibliotecas (HEIC, QR Code, pdf-lib, pdf.js) agora são hospedadas no próprio site em `/lib/`, em versões fixas e com licenças, sem depender do jsDelivr. Política de privacidade e README atualizados.
 - Dividir PDF abre direto na aba Páginas, com Selecionar páginas marcado (a aba Intervalo vem depois).
 - Dividir PDF: na aba Páginas, "Selecionar páginas" agora vem marcado por padrão.
 - Dividir PDF refeito: mostra as miniaturas das páginas; aba Intervalo (vários intervalos, com opção de unir em um PDF) e aba Páginas (todas, uma por arquivo, ou só as que você tocar, com opção de unir).

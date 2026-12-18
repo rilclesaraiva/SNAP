@@ -12,7 +12,7 @@ Ferramentas simples de conversão, grátis e sem cadastro, que funcionam no seu 
 
 ## Privacidade e permissões
 
-As conversões acontecem no navegador. Os arquivos que você escolhe nas ferramentas não são enviados para o nosso servidor. Duas ferramentas carregam uma biblioteca de código de um CDN público (jsDelivr) na primeira vez que são usadas: HEIC e QR Code. O site é mantido com anúncios de terceiros, que podem usar cookies.
+As conversões acontecem no navegador. Os arquivos que você escolhe nas ferramentas não são enviados para o nosso servidor. As bibliotecas de código usadas (pdf-lib, pdf.js, heic2any e qrcode-generator) ficam hospedadas no próprio site, em `src/vendor/`, em versões fixas e sem alteração. O site é mantido com anúncios de terceiros, que podem usar cookies.
 
 ## 🤖 Feito com IA ("vibe coding")
 

@@ -44,7 +44,7 @@ ${AD(2)}
 <p><b>Seus arquivos.</b> As conversões, compressões, junções e divisões de PDF e gerações de QR Code acontecem no seu navegador. Os arquivos e textos que você usa nas ferramentas não são enviados nem armazenados por nós.</p>
 <p><b>Dados de navegação.</b> Podemos usar ferramentas de estatística para saber quais páginas são mais visitadas. Elas podem registrar dados como página acessada, tipo de navegador e país aproximado.</p>
 <p><b>Anúncios e cookies.</b> Exibimos anúncios de terceiros. Esses parceiros, incluindo o Google, podem usar cookies para mostrar anúncios com base nas suas visitas a este e a outros sites. Você pode gerenciar a personalização de anúncios do Google em <a href="https://adssettings.google.com">adssettings.google.com</a>. Também pode limitar cookies nas configurações do seu navegador.</p>
-<p><b>Bibliotecas externas.</b> Algumas ferramentas carregam uma biblioteca de código de um CDN público (jsDelivr) na primeira vez que são usadas. Seus arquivos não são enviados a esse CDN.</p>
+<p><b>Bibliotecas externas.</b> As ferramentas usam bibliotecas de código abertas (pdf-lib, pdf.js, heic2any e qrcode-generator). Elas ficam hospedadas no próprio SNAP e só são carregadas quando você usa a ferramenta; não usamos CDN de terceiros para isso.</p>
 <p><b>Seus direitos (LGPD).</b> Para dúvidas ou pedidos sobre dados pessoais, use a página de <a href="/contato/">contato</a>.</p>
 <p>Última atualização: 17/12/2026.</p></div></div>`,
   });

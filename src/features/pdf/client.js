@@ -1,5 +1,5 @@
 // Juntar e dividir PDF no navegador, com a biblioteca pdf-lib (carregada só quando alguém usa).
-const PDFLIB_URL = "https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js";
+const PDFLIB_URL = "/lib/pdf-lib-1.17.1.min.js";
 async function pdfLib() {
   if (!window.PDFLib) await loadScript(PDFLIB_URL);
   return window.PDFLib;
@@ -292,15 +292,13 @@ window.initImgPdf = function () {
   });
 };
 
-// ---- PDF para JPG (pdf.js 3.11.174, última versão em UMD; o worker é buscado e usado por blob) ----
-const PDFJS_URL = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js";
-const PDFJS_WORKER_URL = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+// ---- PDF para JPG (pdf.js 3.11.174, última versão em UMD; hospedada em /lib/) ----
+const PDFJS_URL = "/lib/pdfjs-3.11.174.min.js";
+const PDFJS_WORKER_URL = "/lib/pdfjs-worker-3.11.174.min.js";
 async function pdfJs() {
   if (!window.pdfjsLib) {
     await loadScript(PDFJS_URL);
-    const r = await fetch(PDFJS_WORKER_URL);
-    if (!r.ok) throw new Error("Falha ao carregar biblioteca. Verifique sua conexão.");
-    window.pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([await r.text()], { type: "text/javascript" }));
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
   }
   return window.pdfjsLib;
 }

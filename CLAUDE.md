@@ -109,8 +109,7 @@ Domínio ainda não existe: sem `SITE_URL`, o site sai com `noindex` e `robots.t
 
 ## Decisões mantidas (não propor mudar sem o mantenedor pedir)
 - Site em `noindex` até haver domínio próprio (17/12/2026): evita indexar o endereço provisório.
-- HEIC, QR Code e PDF (pdf-lib 1.17.1, MIT; pdf.js 3.11.174, Apache-2.0, última versão em UMD) carregam bibliotecas do jsDelivr (17/12/2026): a de HEIC tem 1,3 MB e
-  não coube no envio por conector; hospedar junto do site quando o CI estiver publicando.
+- Bibliotecas de terceiros (18/12/2026): hospedadas no próprio site, sem CDN. Arquivos sem alteração em `src/vendor/` (versões fixas e licenças em `LEIAME.md`), publicados em `/lib/`: heic2any 0.0.4 (MIT), qrcode-generator 1.4.4 (MIT), pdf-lib 1.17.1 (MIT), pdf.js 3.11.174 (Apache-2.0, última versão em UMD). Nova biblioteca → mesmo esquema + política de privacidade.
 
 ## Decisões recusadas (não propor de novo sem o mantenedor pedir)
 - Servidor para converter Word em PDF (17/12/2026): custo. Só depois que os anúncios pagarem.

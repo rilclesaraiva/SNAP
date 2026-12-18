@@ -10,7 +10,7 @@ window.initConverter = function (cfg) {
         const isHeic = /heic|heif/i.test(f.type) || /\.(heic|heif)$/i.test(f.name);
         const q = qEl ? qEl.value / 100 : 0.92; let blob;
         if (isHeic) {
-          if (!window.heic2any) await loadScript("https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js");
+          if (!window.heic2any) await loadScript("/lib/heic2any-0.0.4.min.js");
           it.set("Convertendo HEIC…");
           const out = await window.heic2any({ blob: f, toType: cfg.target, quality: q });
           blob = Array.isArray(out) ? out[0] : out;

@@ -13,7 +13,7 @@ window.initQR = function () {
   async function make() {
     const v = txt.value.trim();
     if (!v) { out.innerHTML = ""; show(false); return; }
-    if (!window.qrcode) await loadScript("https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js");
+    if (!window.qrcode) await loadScript("/lib/qrcode-generator-1.4.4.js");
     const qr = window.qrcode(0, ecl.value); qr.addData(v); qr.make();
     svg = buildSvg(qr, 1024);
     out.innerHTML = svg; show(true);

@@ -1,5 +1,5 @@
 // Entrada: monta o site estático em dist/ (ou no diretório passado a build()).
-import { mkdirSync, writeFileSync, readFileSync, copyFileSync, rmSync } from "node:fs";
+import { mkdirSync, writeFileSync, readFileSync, copyFileSync, rmSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SITE, NAME, TAGLINE } from "./core/config.mjs";
@@ -27,6 +27,13 @@ export function build(out = "dist") {
   write("style.css", read("core/style.css"));
   write("favicon.svg", read("core/icon.svg"));
 
+  // Bibliotecas de terceiros hospedadas aqui (versões fixas, sem CDN).
+  for (const [dir, to] of [["vendor", "lib"], ["vendor/licenses", "lib/licenses"]]) {
+    mkdirSync(join(out, to), { recursive: true });
+    for (const f of readdirSync(join(here, dir), { withFileTypes: true }).filter((d) => d.isFile() && !/\.md$/i.test(d.name) || dir.endsWith("licenses") && d.isFile())) {
+      copyFileSync(join(here, dir, f.name), join(out, to, f.name)); written.push(to + "/" + f.name);
+    }
+  }
   // Service worker só de downloads (sem cache, sem offline).
   write("sw.js", read("core/sw.js"));
   // App instalável (adicionar à tela / APK via PWA): manifesto e ícones PNG. Sem uso offline (o service worker só entrega downloads).

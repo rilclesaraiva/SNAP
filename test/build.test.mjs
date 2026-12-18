@@ -102,8 +102,8 @@ test("intervalos de páginas do PDF: lê, mantém a ordem e recusa o que não ex
 });
 
 test("as páginas de PDF carregam a pdf-lib de versão fixa e existem na home", () => {
-  assert.match(read("app.js"), /pdf-lib@1\.17\.1\/dist\/pdf-lib\.min\.js/);
-  assert.match(read("app.js"), /pdfjs-dist@3\.11\.174\/build\/pdf\.min\.js/);
+  assert.match(read("app.js"), /\/lib\/pdf-lib-1\.17\.1\.min\.js/);
+  assert.match(read("app.js"), /\/lib\/pdfjs-3\.11\.174\.min\.js/);
   for (const f of ["imagem-para-pdf", "pdf-para-jpg"]) assert.ok(files.includes(f + "/index.html"), f);
   assert.match(read("index.html"), /id="pdf"/);
   assert.match(read("juntar-pdf/index.html"), /<a href="\/#pdf">PDF<\/a> › Juntar PDF/);
@@ -114,4 +114,10 @@ test("ferramentas de PDF ficam na categoria PDF, na ordem certa", () => {
   const pdf = tools.filter((t) => t.cat === "pdf").map((t) => t.slug);
   assert.deepEqual(pdf, ["juntar-pdf", "dividir-pdf", "imagem-para-pdf", "pdf-para-jpg"]);
   assert.equal(tools.filter((t) => t.cat === "img").some((t) => /pdf/.test(t.slug)), false);
+});
+
+test("as bibliotecas são hospedadas no site, sem CDN de terceiros", () => {
+  for (const f of ["heic2any-0.0.4.min.js", "qrcode-generator-1.4.4.js", "pdf-lib-1.17.1.min.js", "pdfjs-3.11.174.min.js", "pdfjs-worker-3.11.174.min.js"]) assert.ok(files.includes("lib/" + f), f);
+  assert.doesNotMatch(read("app.js"), /jsdelivr|unpkg|cdnjs/);
+  assert.ok(files.includes("lib/licenses/pdfjs-Apache-2.0.txt") && files.includes("lib/licenses/pdf-lib-MIT.md"));
 });
