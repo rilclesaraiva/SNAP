@@ -132,10 +132,13 @@ test("Word para PDF: isolamento só na página e nos arquivos dela, sem regras q
 test("Word para PDF: página, conversor (versão e bibliotecas) e aviso de memória", () => {
   const page = read("word-para-pdf/index.html");
   assert.match(page, /initWordPdf\(\)/);
+  assert.match(page, /Passo 1 de 2/);
+  assert.match(page, /Passo 2 de 2/);
   assert.match(page, /75 MB/);
   for (const f of ["browser.js", "browser.worker.global.js", "soffice.js", "soffice.worker.js"]) assert.ok(files.includes(`lib/lo/${f}`), f);
   const code = readFileSync(new URL("../scripts/lo-pack.mjs", import.meta.url), "utf8");
   assert.match(code, /VERSION = "2\.7\.2"/);
-  assert.match(code, /PART = 20 \* 1024 \* 1024/); // menor que o limite de 25 MiB por arquivo do Cloudflare
+  assert.match(code, /PART = 8 \* 1024 \* 1024/); // bem abaixo do limite de 25 MiB por arquivo do Cloudflare
+  assert.match(read("app.js"), /LO_VER = "2\.7\.2"/); // a versão do cliente tem de ser a do empacotador
   assert.match(read("privacidade/index.html"), /LibreOffice/);
 });

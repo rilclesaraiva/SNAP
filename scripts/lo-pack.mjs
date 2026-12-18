@@ -1,7 +1,7 @@
 // Empacota o LibreOffice WASM (Word para PDF) em dist/lo/.
 // Os dois arquivos grandes (soffice.wasm e soffice.data) não cabem no repositório nem no limite de 25 MiB por arquivo
 // do Cloudflare. Este script baixa o pacote do npm em versão fixa, confere o SHA-256 de cada arquivo,
-// comprime (gzip) e corta em pedaços de até 20 MiB. O navegador baixa os pedaços, junta e descomprime.
+// comprime (gzip) e corta em pedaços de até 8 MiB. O navegador baixa os pedaços, junta e descomprime.
 // Uso: node scripts/lo-pack.mjs [dist]   (LO_TGZ=caminho.tgz reaproveita um pacote já baixado)
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -18,8 +18,8 @@ const FILES = {
   "soffice.wasm": "ea3d8f3b69bd1e586a8ea973e0dfa61c758612fcc529dc94ac2e30519f8b4f7b",
   "soffice.data": "8f4e98aa67e108e161cecc7906d7ac0dd3941ef9347f999c3b9dbc049f165020",
 };
-const PART = 20 * 1024 * 1024;
-const out = join(process.argv[2] || "dist", "lo");
+const PART = 8 * 1024 * 1024; // pedaços pequenos: o navegador baixa vários ao mesmo tempo (e fica longe dos 25 MiB do Cloudflare)
+const out = join(process.argv[2] || "dist", "lo", VERSION); // a versão no caminho permite cache "immutable" sem risco ao atualizar
 
 const sha = (p, alg = "sha256", enc = "hex") => new Promise((res, rej) => {
   const h = createHash(alg); createReadStream(p).on("data", (d) => h.update(d)).on("end", () => res(h.digest(enc))).on("error", rej);

@@ -195,3 +195,9 @@ h1{font-size:28px}
 .note.err{color:var(--err)}
 .lobar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin:10px 0}
 .lobar i{display:block;height:100%;width:0;background:var(--amb);transition:width .2s}
+.lostep+.lostep{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.lostep>b,#lobox>b{display:block;margin-bottom:6px}
+.lock{opacity:.45;pointer-events:none}
+.lready{display:flex;gap:8px;align-items:center;margin:0;font-weight:700;color:var(--grn)}
+.lready svg{width:20px;height:20px}
+#lodl{margin-top:8px}
