@@ -7,6 +7,23 @@ export const AD = (n) => `<div class="ad-slot" data-slot="${n}"><!-- ANÚNCIO ${
 // Banner Nativo da Adsterra: o contêiner tem id fixo, então só pode entrar uma vez por página. Só nas páginas de ferramenta.
 export const adNative = () => !ADS_ON ? AD(1) : `<div class="ad-slot" data-slot="1"><script async fetchpriority="high" data-cfasync="false" src="${AD_NATIVE_SRC}"></script><div id="container-${AD_NATIVE_ID}"></div></div>`;
 
+// Menu do celular: o build (entrada) injeta aqui as listas de ferramentas, porque o core não importa data.
+let NAV = { pdf: "", img: "" };
+export const setNav = (n) => { NAV = n; };
+const menu = () => `<div class="menu" id="menu" hidden><div class="mwrap">
+<a class="mi" href="/">${icon("home")}<b>Início</b></a>
+<details class="mg" open><summary><span class="mi">${icon("org")}<b>PDF</b></span>${icon("chevd", "i cv")}</summary>${NAV.pdf}</details>
+<details class="mg"><summary><span class="mi">${icon("convert")}<b>Imagem</b></span>${icon("chevd", "i cv")}</summary>${NAV.img}</details>
+<a class="mi" href="/gerador-qr-code/">${icon("qr")}<b>QR Code</b></a>
+<div class="mi dim">${icon("calc")}<b>Calculadoras</b><em>Em breve</em></div>
+<div class="mlinks"><a href="/sobre/">Sobre</a><a href="/contato/">Contato</a><a href="/privacidade/">Privacidade</a></div>
+<a class="msup" href="${SUPPORT_URL}" rel="noopener">${icon("heart")}<span><b>Apoie o projeto</b><span>Um cafezinho ajuda a manter no ar</span></span>${icon("chev", "i go")}</a>
+<a class="mgit" href="${REPO_URL}" rel="noopener">${icon("code")} Código aberto no GitHub</a>
+</div></div>`;
+
+// Aparece depois de um download: o pedido de apoio vem quando a pessoa já ganhou tempo, não no topo.
+export const thanks = `<aside class="thanks" id="thanks" hidden><span class="tile" data-cat="pdf">${icon("heart")}</span><div><b>Te ajudou?</b><p>O SNAP é grátis, sem limite e sem cadastro. Um cafezinho ajuda a manter no ar.</p><div class="row"><a class="btn sm" href="${SUPPORT_URL}" rel="noopener">${icon("heart")} Apoiar com um café</a><button class="linkbtn" id="thanksno" type="button">Agora não</button></div></div></aside>`;
+
 export const privBadge = `<p class="priv">${icon("lock")} Seus arquivos não saem do seu aparelho. A conversão acontece aqui no navegador.</p>`;
 
 export const faq = (items) =>
@@ -33,7 +50,7 @@ ${noindex}${canonical}${GOOGLE_VERIFICATION.map((c) => `<meta name="google-site-
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ""}
 </head><body>
 ${sprite}
-<header class="top"><div class="wrap"><a class="logo" href="/">${wordmark()}</a><nav aria-label="Principal"><a href="/#pdf">PDF</a><a href="/#imagem">Imagem</a><a href="/gerador-qr-code/">QR Code</a><a href="/sobre/">Sobre</a></nav><a class="support" href="${SUPPORT_URL}" rel="noopener">${icon("heart")}<span>Apoie o projeto</span></a></div></header>
+<header class="top"><div class="wrap"><a class="logo" href="/">${wordmark()}</a><nav aria-label="Principal"><a href="/#pdf">PDF</a><a href="/#imagem">Imagem</a><a href="/gerador-qr-code/">QR Code</a><a href="/sobre/">Sobre</a></nav><button class="menubtn" id="menubtn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu">${icon("menu")}</button></div>${menu()}</header>
 ${hero || ""}<main class="wrap">
 ${body}
 </main>

@@ -2,28 +2,33 @@
 import { ADS_ON, NAME, CONTACT_EMAIL, TAGLINE, SLOGAN, SUPPORT_URL, REPO_URL } from "../../core/config.mjs";
 import { icon } from "../../core/icons.mjs";
 import { layout, AD, privBadge } from "../../core/layout.mjs";
-import { tools, toolCards, tile } from "../../data/tools.mjs";
+import { tools, toolCards, toolRows, tile } from "../../data/tools.mjs";
 
 export function render() {
-  const imgTools = tools.filter((t) => t.cat === "img");
-  const pdfTools = tools.filter((t) => t.cat === "pdf");
+  const byKind = (...k) => k.map((x) => tools.find((t) => t.kind === x && !t.entry));
+  const pdfTools = byKind("pdforg", "pdfedit", "wordpdf", "imgpdf", "pdfjpg");
+  const imgTools = byKind("conv", "imgresize", "compress");
+  const popular = byKind("pdforg", "wordpdf", "imgresize", "pdfedit");
   const qr = tools.find((t) => t.kind === "qr");
-  const hero = `<section class="hero"><div class="wrap hero-in"><div class="hero-txt"><span class="badge">Grátis · sem cadastro · no seu navegador</span>
-<h1>${TAGLINE}</h1><p class="slogan">${SLOGAN}.</p>
-<p class="privc">${icon("lock")} Seus arquivos não saem do aparelho</p></div></div></section><div class="haz" aria-hidden="true"></div>`;
+  const hero = `<section class="hero"><div class="wrap hero-in"><div class="hero-txt"><span class="badge">${TAGLINE}</span>
+<h1>Menos complicação,<br><em>mais solução.</em></h1>
+<p class="hero-sub">Junte PDF, reduza foto, converta Word. No celular ou no computador, sem cadastro.</p>
+<p class="hero-chips">Grátis · Sem cadastro · Fica no seu aparelho</p></div></div></section><div class="haz" aria-hidden="true"></div>`;
   const home = layout({
     path: "/",
-    title: "Converta em um estalo: ferramentas grátis de imagem e QR Code",
-    desc: "Converta HEIC para JPG, comprima imagens e crie QR Codes grátis. Tudo no navegador, sem cadastro e sem enviar arquivos.",
+    title: "Converta em um estalo: ferramentas grátis de PDF, imagem e QR Code",
+    desc: "Junte PDF, converta Word para PDF, reduza foto para KB, converta HEIC para JPG e crie QR Codes grátis. Tudo no navegador, sem cadastro e sem enviar arquivos.",
     hero,
     body: `${AD(1)}
-<section id="pdf"><h2 class="sec" data-cat="pdf">Ferramentas de PDF <small>feitas no navegador</small></h2>${toolCards(pdfTools)}</section>
-<section id="imagem"><h2 class="sec" data-cat="img">Ferramentas de imagem <small>convertem e comprimem no navegador</small></h2>${toolCards(imgTools)}</section>
-<section class="duo"><a class="big-card" href="/${qr.slug}/">${tile("qr", "qr", "tile big")}<span><b>Gerador de QR Code</b><span>Link ou texto para JPG, PNG ou SVG, sempre com fundo branco.</span></span></a>
-<div class="big-card soon">${tile("pdf", "pdf", "tile big")}<span><b>Calculadoras <em>Em breve</em></b><span>Contas de rescisão, férias e 13º salário.</span></span></div></section>
-<section class="values"><div>${icon("gift")}<b>Grátis de verdade</b><span>Sem limite de usos, sem cadastro e sem cobrança por mês.</span></div><div>${icon("lock")}<b>Privado por padrão</b><span>O arquivo é processado no seu navegador e não vai para o nosso servidor.</span></div><div>${icon("bolt")}<b>Sem espera</b><span>Baixe na hora, sem contagem regressiva.</span></div></section>
-${AD(2)}
-<section class="prose"><h2>Por que o processamento local?</h2><p>A maioria dos conversores online envia o seu arquivo para um servidor. Aqui o trabalho é feito pelo próprio navegador. Fotos, documentos e dados pessoais não saem do seu aparelho, e a conversão costuma ser mais rápida.</p></section>`,
+<section class="pop"><h2 class="sec2">Mais usadas</h2>${toolCards(popular)}</section>
+<section class="all"><h2 class="sec2">Todas as ferramentas</h2>
+<div class="chips slide" id="filter" data-slide><button type="button" class="chip on" data-f="all">Tudo</button><button type="button" class="chip" data-f="pdf">PDF</button><button type="button" class="chip" data-f="img">Imagem</button><button type="button" class="chip" data-f="qr">QR Code</button></div>
+<div id="pdf" data-grp="pdf"><h3 class="grp" data-cat="pdf">PDF</h3>${toolRows(pdfTools)}</div>
+<div id="imagem" data-grp="img"><h3 class="grp" data-cat="img">Imagem</h3>${toolRows(imgTools)}</div>
+<div data-grp="qr"><h3 class="grp" data-cat="qr">QR Code</h3>${toolRows([qr])}</div>
+<div class="soonrow" data-grp="soon"><span class="tile" data-cat="calc">${icon("calc")}</span><span class="rl"><b>Calculadoras: rescisão, férias e 13º</b><span>Em breve</span></span></div></section>
+<section class="about"><b>Feito por uma pessoa, aberto pra todo mundo</b><p>Seu arquivo não sai do aparelho. Sem limite, sem cadastro, sem espera. O código está no GitHub pra qualquer um conferir.</p><a class="btn sec sm" href="${REPO_URL}" rel="noopener">${icon("code")} Ver o código</a></section>
+${AD(2)}`,
   });
 
   const sobre = layout({

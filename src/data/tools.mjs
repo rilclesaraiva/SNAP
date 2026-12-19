@@ -19,13 +19,13 @@ const raw = [
     why: "Currículo, carta e documento de trabalho costumam pedir PDF para não mudar de aparência quando o outro lado abre. Converter aqui resolve sem instalar programa.",
   },
   {
-    slug: "juntar-pdf", kind: "pdfmerge",
+    slug: "juntar-pdf", kind: "pdfmerge", entry: true, name: "Juntar PDF",
     title: "Juntar PDF online grátis, sem enviar seus arquivos",
     desc: "Una vários PDFs em um só no seu navegador. Escolha a ordem, baixe e pronto. Grátis, sem cadastro e sem limite de uso.",
     why: "Juntar PDFs ajuda a mandar um documento só em vez de vários anexos, como contrato, comprovantes e documentos pessoais.",
   },
   {
-    slug: "dividir-pdf", kind: "pdfsplit",
+    slug: "dividir-pdf", kind: "pdfsplit", entry: true, name: "Dividir PDF",
     title: "Dividir PDF online grátis: extraia páginas sem enviar o arquivo",
     desc: "Separe um PDF em páginas ou extraia só as que você precisa. Tudo no navegador, grátis e sem cadastro.",
     why: "Dividir um PDF ajuda a mandar só as páginas certas, sem expor o resto do documento.",
@@ -55,7 +55,14 @@ const raw = [
     why: "Imagem abre em qualquer lugar e é fácil de mandar por mensagem. Converter o PDF em JPG ajuda quando o site ou o app não aceita PDF.",
   },
   {
-    slug: "heic-para-jpg", kind: "conv", src: "HEIC", dst: "JPG", target: "image/jpeg",
+    slug: "converter-imagem", kind: "conv", name: "Converter imagem", src: "", dst: "JPG", target: "image/jpeg",
+    accept: ".heic,.heif,.png,.jpg,.jpeg,.webp,image/heic,image/heif,image/png,image/jpeg,image/webp",
+    title: "Converter imagem online grátis: HEIC, PNG, JPG e WebP",
+    desc: "Troque o formato de fotos e imagens no navegador: HEIC do iPhone, PNG, JPG e WebP. Escolha o formato final, grátis, sem cadastro e sem enviar o arquivo.",
+    why: "Cada site, programa ou aparelho aceita um formato. Aqui você escolhe as fotos e o formato final, e o resto o navegador faz sem enviar nada para servidor.",
+  },
+  {
+    slug: "heic-para-jpg", kind: "conv", entry: true, src: "HEIC", dst: "JPG", target: "image/jpeg",
     accept: ".heic,.heif,image/heic,image/heif",
     title: "Converter HEIC para JPG grátis, sem enviar a foto",
     desc: "Converta fotos HEIC do iPhone em JPG direto no navegador. Grátis, sem cadastro e sem enviar o arquivo para nenhum servidor.",
@@ -86,33 +93,55 @@ const raw = [
     why: "Um QR Code leva a pessoa direto a um link, a um texto ou a uma rede Wi-Fi com uma câmera de celular.",
   },
   ...pairs.map(([s, d, t, a]) => ({
-    slug: `${s.toLowerCase()}-para-${d.toLowerCase()}`, kind: "conv", src: s, dst: d, target: t, accept: a,
+    slug: `${s.toLowerCase()}-para-${d.toLowerCase()}`, kind: "conv", entry: true, src: s, dst: d, target: t, accept: a,
     title: `Converter ${s} para ${d} online grátis`,
     desc: `Converta ${s} em ${d} no navegador. Rápido, grátis e sem enviar seus arquivos para nenhum servidor.`,
     why: `Converter ${s} para ${d} ajuda quando um site, programa ou aparelho não aceita o formato original.`,
   })),
 ];
 
+// Frase curta de uso real, logo abaixo do título e nos cartões (tom do SNAP: direto, do dia a dia).
+const USE = {
+  pdforg: "Junte, divida, gire e apague páginas do PDF.", pdfmerge: "Currículo, contrato e comprovantes num arquivo só.", pdfsplit: "Mande só as páginas que precisam ir.",
+  pdfedit: "Assine, escreva e tarje direto no documento.", wordpdf: "Currículo e contrato prontos pra enviar.", imgpdf: "Fotos de documento viram um PDF só.",
+  pdfjpg: "Cada página do PDF vira uma foto.", conv: "HEIC do iPhone, WebP, PNG ou JPG: troque o formato rapidinho.", imgresize: "Foto no tamanho ou no peso (KB) que o site pede.",
+  compress: "Deixa a foto leve sem estragar.", qr: "Link, Wi-Fi ou texto virando QR Code.",
+};
+const USE_SLUG = { "reduzir-foto-para-kb": "Foto de concurso, cadastro ou RG no limite de KB do site." };
+export const useOf = (t) => USE_SLUG[t.slug] || USE[t.kind];
+
 export const catOf = (t) => (t.kind === "qr" ? "qr" : /pdf/.test(t.kind) ? "pdf" : "img");
-export const iconOf = (t) => (/pdf/.test(t.kind) ? "pdf" : t.kind === "qr" ? "qr" : t.kind === "imgresize" ? "resize" : t.kind === "compress" ? "compress" : t.src === "HEIC" ? "photo" : "convert");
+const ICON = { pdfmerge: "org", pdfsplit: "org", pdforg: "org", pdfedit: "edit", wordpdf: "word", imgpdf: "imgpdf", pdfjpg: "pdfjpg", conv: "convert", imgresize: "resize", compress: "compress", qr: "qr" };
+export const iconOf = (t) => ICON[t.kind];
 export const tile = (name, cat, cls = "tile") => `<span class="${cls}" data-cat="${cat}">${icon(name)}</span>`;
 
 export const nameOf = (t) =>
-  t.name ? t.name : t.kind === "imgresize" ? "Redimensionar imagem" : t.kind === "wordpdf" ? "Word para PDF" : t.kind === "imgpdf" ? "Imagem para PDF" : t.kind === "pdfjpg" ? "PDF para JPG" : t.kind === "pdfmerge" ? "Juntar PDF" : t.kind === "pdfsplit" ? "Dividir PDF" : t.kind === "pdforg" ? "Organizar PDF" : t.kind === "pdfedit" ? "Editar PDF" : t.kind === "conv" ? `${t.src} para ${t.dst}` : t.kind === "compress" ? "Comprimir imagem" : "Gerador de QR Code";
+  t.name ? t.name : t.kind === "imgresize" ? "Redimensionar imagem" : t.kind === "wordpdf" ? "Word para PDF" : t.kind === "imgpdf" ? "Imagem para PDF" : t.kind === "pdfjpg" ? "PDF para JPG" : t.kind === "pdforg" ? "Organizar PDF" : t.kind === "pdfedit" ? "Editar PDF" : t.kind === "conv" ? `${t.src} para ${t.dst}` : t.kind === "compress" ? "Comprimir imagem" : "Gerador de QR Code";
 
-export const blurb = (t) =>
-  t.kind === "imgresize" ? "Dimensões ou peso da foto" : t.kind === "wordpdf" ? "Documento do Word vira PDF" : t.kind === "imgpdf" ? "Monte um PDF com suas imagens" : t.kind === "pdfjpg" ? "Cada página vira um JPG" : t.kind === "pdfmerge" ? "Una vários PDFs em um só" : t.kind === "pdfsplit" ? "Separe ou extraia páginas" : t.kind === "pdforg" ? "Gire, apague e reordene páginas" : t.kind === "pdfedit" ? "Texto, assinatura, destaque e tarja" : t.kind === "conv" ? `Converta ${t.src} em ${t.dst}` : t.kind === "compress" ? "Reduza o tamanho de fotos" : "Crie QR Codes em JPG, PNG ou SVG";
+export const blurb = (t) => useOf(t);
 
+const visible = (list) => list.filter((x) => !x.entry);
+// Cartão grande (início, "Mais usadas").
 export const toolCards = (list) =>
-  `<div class="tools">${list
-    .filter((x) => !x.entry)
-    .map((x) => `<a href="/${x.slug}/">${tile(iconOf(x), catOf(x))}<b>${nameOf(x)}</b><span>${blurb(x)}</span></a>`)
-    .join("")}</div>`;
+  `<div class="tools">${visible(list).map((x) => `<a href="/${x.slug}/">${tile(iconOf(x), catOf(x))}<b>${nameOf(x)}</b><span>${blurb(x)}</span></a>`).join("")}</div>`;
+// Linha compacta (lista da home e "Continue daqui").
+export const toolRows = (list) =>
+  `<div class="rows">${visible(list).map((x) => `<a class="rowlink" href="/${x.slug}/" data-cat="${catOf(x)}">${tile(iconOf(x), catOf(x))}<span class="rl"><b>${nameOf(x)}</b><span>${blurb(x)}</span></span>${icon("chev", "i go")}</a>`).join("")}</div>`;
 
-export const others = (cur) =>
-  `<section><h2>Outras ferramentas</h2>${toolCards(tools.filter((x) => x.slug !== cur && !x.entry).slice(0, 8))}</section>`;
+// O que costuma vir depois: sugestões por tipo de ferramenta (a primeira de cada tipo que não é só porta de entrada).
+const NEXT = {
+  pdfmerge: ["pdfedit", "wordpdf", "imgpdf"], pdfsplit: ["pdfedit", "pdfjpg", "wordpdf"], pdforg: ["pdfedit", "pdfjpg", "wordpdf"],
+  pdfedit: ["pdforg", "pdfjpg", "wordpdf"], wordpdf: ["pdforg", "pdfedit", "imgpdf"], imgpdf: ["pdforg", "pdfedit", "imgresize"],
+  pdfjpg: ["imgpdf", "imgresize", "compress"], conv: ["imgresize", "compress", "imgpdf"], imgresize: ["compress", "conv", "imgpdf"],
+  compress: ["imgresize", "conv", "imgpdf"], qr: ["conv", "imgresize", "compress"],
+};
+export const others = (cur) => {
+  const me = raw.find((x) => x.slug === cur);
+  const picks = (NEXT[me.kind] || []).map((k) => raw.find((x) => x.kind === k && !x.entry)).filter(Boolean);
+  return `<section class="next"><h2>Continue daqui</h2>${toolRows(picks)}<p class="note"><a href="/">Ver todas as ferramentas</a></p></section>`;
+};
 
 export const tools = raw.map((t) => ({
-  ...t, cat: catOf(t), icon: iconOf(t),
+  ...t, cat: catOf(t), icon: iconOf(t), use: useOf(t),
   crumb: t.kind === "qr" ? "QR Code" : catOf(t) === "pdf" ? `<a href="/#pdf">PDF</a> › ${nameOf(t)}` : `<a href="/#imagem">Imagem</a> › ${nameOf(t)}`,
 }));

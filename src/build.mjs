@@ -3,7 +3,8 @@ import { mkdirSync, writeFileSync, readFileSync, copyFileSync, rmSync, readdirSy
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SITE, NAME, TAGLINE } from "./core/config.mjs";
-import { tools } from "./data/tools.mjs";
+import { tools, toolRows } from "./data/tools.mjs";
+import { setNav } from "./core/layout.mjs";
 import { render as renderConvert } from "./features/convert/page.mjs";
 import { render as renderResize } from "./features/resize/page.mjs";
 import { render as renderCompress } from "./features/compress/page.mjs";
@@ -17,6 +18,9 @@ const read = (p) => readFileSync(join(here, p), "utf8");
 const renderers = { conv: renderConvert, compress: renderCompress, imgresize: renderResize, qr: renderQr, pdfmerge: renderPdf, pdfsplit: renderPdf, pdforg: renderPdf, pdfedit: renderPdf, wordpdf: renderWord, imgpdf: renderPdf, pdfjpg: renderPdf };
 
 export function build(out = "dist") {
+  // Menu do celular: listas de ferramentas (sem as portas de entrada), na ordem da página inicial.
+  const pick = (...k) => k.map((x) => tools.find((t) => t.kind === x && !t.entry));
+  setNav({ pdf: toolRows(pick("pdforg", "pdfedit", "wordpdf", "imgpdf", "pdfjpg")), img: toolRows(pick("conv", "imgresize", "compress")) });
   rmSync(out, { recursive: true, force: true });
   const written = [];
   const write = (p, content) => {

@@ -163,3 +163,45 @@ test("Redimensionar imagem é uma ferramenta só (px, %, pré-ajustes e KB); red
   assert.match(read("sitemap.xml"), /reduzir-foto-para-kb/);
   assert.ok(!rs.includes('href="/reduzir-foto-para-kb/"'), "Outras ferramentas não repete a entrada");
 });
+
+test("reformulação: cabeçalho com menu e sem botão de apoio no topo; apoio no menu, no rodapé e depois do download", () => {
+  const c = read("index.html");
+  assert.match(c, /id="menubtn"/);
+  assert.match(c, /id="menu"[^>]*hidden/);
+  assert.doesNotMatch(c, /class="support"/);
+  assert.match(c.match(/<div class="menu"[\s\S]*?<\/header>/)[0], /Apoie o projeto/);
+  for (const t of tools) assert.ok(read(`${t.slug}/index.html`).includes('id="thanks"'), t.slug);
+  assert.match(read("app.js"), /function thanks\(\)/);
+});
+
+test("reformulação: início com Mais usadas, filtro e lista por grupo; Converter imagem é uma só, com portas de entrada", () => {
+  const c = read("index.html");
+  assert.match(c, /Mais usadas/);
+  assert.match(c, /id="filter"/);
+  for (const g of ['data-grp="pdf"', 'data-grp="img"', 'data-grp="qr"']) assert.ok(c.includes(g), g);
+  assert.ok(c.includes('href="/converter-imagem/"'));
+  assert.ok(!c.includes('href="/png-para-jpg/"') && !c.includes('href="/heic-para-jpg/"'), "portas de entrada não ganham cartão");
+  const conv = read("converter-imagem/index.html");
+  for (const m of ['data-t="image/jpeg"', 'data-t="image/png"', 'data-t="image/webp"', 'id="go"']) assert.ok(conv.includes(m), m);
+  assert.match(read("png-para-jpg/index.html"), /class="chip on" data-t="image\/jpeg"/);
+  assert.match(read("webp-para-png/index.html"), /class="chip on" data-t="image\/png"/);
+  assert.match(read("app.js"), /window\.initConverter = function \(\)/);
+});
+
+test("reformulação: cada ferramenta tem ícone próprio e o botão grande de escolher arquivo", () => {
+  const icons = new Set(tools.filter((t) => !t.entry).map((t) => t.icon));
+  assert.equal(icons.size, tools.filter((t) => !t.entry).length, "ícones repetidos entre ferramentas");
+  for (const slug of ["organizar-pdf", "word-para-pdf", "redimensionar-imagem", "converter-imagem"]) assert.match(read(`${slug}/index.html`), /class="btn big"/, slug);
+});
+
+test("movimento: molas em variáveis, botão que amassa, aba que desliza, entrada dos itens, respeita reduzir movimento e sem batida de coração", () => {
+  const css = read("style.css"), js = read("app.js");
+  for (const v of ["--mola", "--rapido", "--cor", "--entra"]) assert.ok(css.includes(v), v);
+  assert.match(css, /\.btn:active\{/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
+  assert.match(css, /@keyframes fadeup/);
+  assert.doesNotMatch(css, /heartbeat|@keyframes beat/);
+  assert.match(js, /data-slide/);
+  assert.match(read("organizar-pdf/index.html"), /data-slide/);
+  assert.match(read("redimensionar-imagem/index.html"), /id="modes" data-slide/);
+});

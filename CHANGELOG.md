@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Reformulação do visual e da navegação (19/12/2026, prévia SVG aprovada)
+- Cabeçalho com menu no celular (PDF e Imagem em listas, QR Code, Calculadoras "Em breve", Sobre/Contato/Privacidade, apoio e GitHub). O botão "Apoie o projeto" saiu do topo: fica no menu, no rodapé e num cartão que aparece depois do download ("Agora não" some com ele nesta visita).
+- Início: faixa curta com o lema, "Mais usadas" (4 cartões), filtro Tudo/PDF/Imagem/QR Code e lista por grupo, uma linha por ferramenta, com frase de uso real. O trio de benefícios virou o bloco "Feito por uma pessoa, aberto pra todo mundo".
+- Converter imagem passa a ser uma ferramenta só (`/converter-imagem/`): escolhe as fotos, o formato final (JPG, PNG ou WebP) e toca em Converter. HEIC para WebP passa por PNG. As páginas "X para Y" continuam como portas de entrada (`entry`), abrindo no formato certo, sem cartão na home.
+- Ícone próprio por ferramenta (organizar, editar, Word, imagem para PDF, PDF para JPG, converter, redimensionar, comprimir, QR).
+- Botão grande "Escolher …" em todas as ferramentas de arquivo; a área tracejada continua aceitando arrastar no computador.
+- Abas Juntar / Dividir / Girar e apagar no topo das páginas do Organizar PDF (a mesma ferramenta, em três portas).
+- "Continue daqui": sugestões que combinam com o que a pessoa acabou de fazer, no lugar da lista genérica "Outras ferramentas".
+- Movimento (inspirado no BoomListener): variáveis únicas de mola (`--mola`, `--rapido`, `--cor`, `--entra`), botão que amassa ao apertar, marcador que desliza nas abas (`data-slide`), entrada suave de itens e painéis, menu com mola. Tudo desliga com `prefers-reduced-motion`. A batida do coração ficou de fora (o toque leva ao Buy Me a Coffee e não daria para ver).
+
 ### Changed
 - Site indexável nas pesquisas (pedido do mantenedor, 18/12/2026): sai sem `noindex`, com `robots.txt` aberto, `sitemap.xml` e canonical no endereço do Cloudflare. Quando houver domínio próprio, a variável `SITE_URL` passa a valer.
 
