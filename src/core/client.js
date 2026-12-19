@@ -96,3 +96,13 @@ function makeBatch() {
     count() { return results.length; },
   };
 }
+
+// Aviso de cookies dos anúncios: aparece até a pessoa tocar em "Entendi" (guardado só neste navegador).
+(function () {
+  const ck = document.getElementById("ck"), ok = document.getElementById("ckok");
+  if (!ck || !ok) return;
+  let visto = false;
+  try { visto = localStorage.getItem("snap-ck") === "1"; } catch (e) {}
+  if (!visto) ck.hidden = false;
+  ok.addEventListener("click", () => { ck.hidden = true; try { localStorage.setItem("snap-ck", "1"); } catch (e) {} });
+})();

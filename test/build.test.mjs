@@ -142,3 +142,15 @@ test("Word para PDF: página, conversor (versão e bibliotecas) e aviso de memó
   assert.match(read("app.js"), /LO_VER = "2\.7\.2"/); // a versão do cliente tem de ser a do empacotador
   assert.match(read("privacidade/index.html"), /LibreOffice/);
 });
+
+test("anúncio da Adsterra: só nas páginas de ferramenta, uma vez por página; aviso de cookies em todas", () => {
+  const src = "https://bauval.org/21/43fd20cd07d0b90d1c00012a9ba01bd0";
+  const semAnuncio = ["index.html", "sobre/index.html", "contato/index.html", "privacidade/index.html"];
+  for (const f of html) {
+    const n = read(f).split(src).length - 1;
+    assert.equal(n, semAnuncio.includes(f) ? 0 : 1, f);
+    assert.match(read(f), /id="ckok"/, f);
+  }
+  assert.match(read("privacidade/index.html"), /Adsterra/);
+  assert.doesNotMatch(read("privacidade/index.html"), /adssettings\.google\.com/);
+});

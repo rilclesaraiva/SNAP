@@ -14,7 +14,7 @@ Ferramentas simples de conversão, grátis e sem cadastro, que funcionam no seu 
 
 ## Privacidade e permissões
 
-As conversões acontecem no navegador. Os arquivos que você escolhe nas ferramentas não são enviados para o nosso servidor. As bibliotecas de código usadas (pdf-lib, pdf.js, heic2any, qrcode-generator e o LibreOffice WASM) ficam hospedadas no próprio site, em versões fixas e sem alteração (`src/vendor/`; os dois arquivos grandes do LibreOffice vêm do npm no CI, por `scripts/lo-pack.mjs`, com SHA-256 conferido). O site é mantido com anúncios de terceiros, que podem usar cookies.
+As conversões acontecem no navegador. Os arquivos que você escolhe nas ferramentas não são enviados para o nosso servidor. As bibliotecas de código usadas (pdf-lib, pdf.js, heic2any, qrcode-generator e o LibreOffice WASM) ficam hospedadas no próprio site, em versões fixas e sem alteração (`src/vendor/`; os dois arquivos grandes do LibreOffice vêm do npm no CI, por `scripts/lo-pack.mjs`, com SHA-256 conferido). O site é mantido com anúncios de terceiros (rede Adsterra, só nas páginas das ferramentas), que podem usar cookies.
 
 ## 🤖 Feito com IA ("vibe coding")
 
