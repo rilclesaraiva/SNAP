@@ -40,6 +40,10 @@ navegador; o build junta `core/client.js` e os `client.js` das features num úni
 Domínio: snapfacil.com.br (padrão em `config.mjs`); `SITE_URL` só se o domínio mudar.
 
 ## Regras de estrutura
+- Funções semelhantes ficam dentro uma da outra (decisão do mantenedor, 19/12/2026, vale daqui em diante): uma ferramenta só, com
+  abas ou modos, em vez de uma página e um cartão para cada variação. Antes de criar uma ferramenta nova, ver se ela cabe dentro
+  de uma que já existe. Os endereços de entrada para busca (ex.: `/juntar-pdf/`, `/dividir-pdf/`) podem continuar existindo e abrir
+  a mesma ferramenta já no modo certo, mas na home e em "Outras ferramentas" aparece um cartão só por ferramenta.
 - Feature não importa outra feature; o compartilhado sobe para core/data.
 - Core não importa nada interno; data só importa core.
 - Seguir as convenções da stack. Nenhuma dependência nova sem justificar; antes de
