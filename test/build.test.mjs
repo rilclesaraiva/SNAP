@@ -143,14 +143,13 @@ test("Word para PDF: página, conversor (versão e bibliotecas) e aviso de memó
   assert.match(read("privacidade/index.html"), /LibreOffice/);
 });
 
-test("anúncio da Adsterra: só nas páginas de ferramenta, uma vez por página; aviso de cookies em todas", () => {
+test("anúncios: com o interruptor desligado, nada de anúncio nem de aviso de cookies; ligado, só nas ferramentas", async () => {
   const src = "https://bauval.org/21/43fd20cd07d0b90d1c00012a9ba01bd0";
-  const semAnuncio = ["index.html", "sobre/index.html", "contato/index.html", "privacidade/index.html"];
+  const cfg = await import("../src/core/config.mjs");
   for (const f of html) {
-    const n = read(f).split(src).length - 1;
-    assert.equal(n, semAnuncio.includes(f) ? 0 : 1, f);
-    assert.match(read(f), /id="ckok"/, f);
+    assert.equal(read(f).includes(src), cfg.ADS_ON && !["index.html", "sobre/index.html", "contato/index.html", "privacidade/index.html"].includes(f), f);
+    assert.equal(read(f).includes('id="ckok"'), cfg.ADS_ON, f);
   }
-  assert.match(read("privacidade/index.html"), /Adsterra/);
-  assert.doesNotMatch(read("privacidade/index.html"), /adssettings\.google\.com/);
+  assert.equal(/Adsterra/.test(read("privacidade/index.html")), cfg.ADS_ON);
+  assert.match(read("privacidade/index.html"), cfg.ADS_ON ? /pela rede Adsterra/ : /não exibe anúncios/);
 });

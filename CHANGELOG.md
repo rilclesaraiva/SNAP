@@ -5,6 +5,9 @@
 ### Changed
 - Site indexável nas pesquisas (pedido do mantenedor, 18/12/2026): sai sem `noindex`, com `robots.txt` aberto, `sitemap.xml` e canonical no endereço do Cloudflare. Quando houver domínio próprio, a variável `SITE_URL` passa a valer.
 
+### Changed
+- Anúncios desligados por enquanto (`ADS_ON = false` em `config.mjs`): a Adsterra mostrou anúncio adulto sugestivo e de cassino mesmo com anúncios adultos desligados. Sem anúncio, sem aviso de cookies; a privacidade diz que hoje não há anúncios. Para religar: `ADS_ON = true`, depois que a Adsterra bloquear essas categorias.
+
 ### Added
 - Anúncios (Adsterra, Banner Nativo; prévia aprovada em 19/12/2026): um espaço por página de ferramenta, logo abaixo da ferramenta. Início, Sobre, Contato e Privacidade ficam sem anúncio. Aviso de cookies no rodapé ("Entendi", guardado só no navegador) e política de privacidade atualizada.
 - Word para PDF (DOCX, DOC, ODT, RTF): roda o LibreOffice em WebAssembly no navegador, sem servidor, com miniatura da primeira página e contagem de páginas para conferir. O conversor (cerca de 75 MB) é baixado só quando a pessoa escolhe um arquivo e fica no cache do navegador. `scripts/lo-pack.mjs` baixa o pacote do npm no CI (versão e SHA-256 fixos), comprime e corta em pedaços de até 20 MiB (limite do Cloudflare é 25 MiB por arquivo). Cabeçalhos COOP/COEP só nessa página e nos arquivos dela. Política de privacidade, Sobre, README e licença (MPL-2.0) atualizados.
