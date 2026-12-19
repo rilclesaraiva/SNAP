@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { SITE, NAME, TAGLINE } from "./core/config.mjs";
 import { tools } from "./data/tools.mjs";
 import { render as renderConvert } from "./features/convert/page.mjs";
+import { render as renderResize } from "./features/resize/page.mjs";
 import { render as renderCompress } from "./features/compress/page.mjs";
 import { render as renderQr } from "./features/qr/page.mjs";
 import { render as renderPdf } from "./features/pdf/page.mjs";
@@ -13,7 +14,7 @@ import { render as renderPages } from "./features/pages/page.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (p) => readFileSync(join(here, p), "utf8");
-const renderers = { conv: renderConvert, compress: renderCompress, qr: renderQr, pdfmerge: renderPdf, pdfsplit: renderPdf, pdforg: renderPdf, pdfedit: renderPdf, wordpdf: renderWord, imgpdf: renderPdf, pdfjpg: renderPdf };
+const renderers = { conv: renderConvert, compress: renderCompress, imgkb: renderResize, imgresize: renderResize, qr: renderQr, pdfmerge: renderPdf, pdfsplit: renderPdf, pdforg: renderPdf, pdfedit: renderPdf, wordpdf: renderWord, imgpdf: renderPdf, pdfjpg: renderPdf };
 
 export function build(out = "dist") {
   rmSync(out, { recursive: true, force: true });
@@ -55,7 +56,7 @@ export function build(out = "dist") {
   }
 
   // app.js: auxiliares do core + o client.js de cada feature, num único escopo.
-  const clients = ["core/client.js", "features/convert/client.js", "features/compress/client.js", "features/qr/client.js", "features/pdf/client.js", "features/word/client.js"];
+  const clients = ["core/client.js", "features/convert/client.js", "features/compress/client.js", "features/resize/client.js", "features/qr/client.js", "features/pdf/client.js", "features/word/client.js"];
   write("app.js", `(function () {\n${clients.map(read).join("\n")}\n})();\n`);
 
   for (const t of tools) write(`${t.slug}/index.html`, renderers[t.kind](t));

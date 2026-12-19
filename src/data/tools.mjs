@@ -68,6 +68,18 @@ const raw = [
     why: "Fotos pesadas travam formulários, e-mails e sites. Comprimir reduz o tamanho do arquivo mantendo boa aparência.",
   },
   {
+    slug: "reduzir-foto-para-kb", kind: "imgkb",
+    title: "Reduzir foto para 50 KB, 100 KB ou 200 KB online grátis",
+    desc: "Diminua o tamanho de uma foto até o limite que o formulário pede, como 50 KB, 100 KB ou 200 KB. No navegador, grátis e sem enviar a foto.",
+    why: "Sites de concurso, emprego e cadastro costumam limitar o tamanho da foto. Aqui você diz o limite e o site ajusta a qualidade e as dimensões para caber.",
+  },
+  {
+    slug: "redimensionar-imagem", kind: "imgresize",
+    title: "Redimensionar imagem online grátis: diminuir ou aumentar fotos",
+    desc: "Mude a largura e a altura de fotos em pixels ou porcentagem, com nitidez opcional. JPG, PNG e WebP, no navegador e sem enviar arquivos.",
+    why: "Cada site pede um tamanho de foto. Redimensionar ajusta as dimensões sem instalar programa, e a nitidez ajuda quando a foto precisa crescer.",
+  },
+  {
     slug: "gerador-qr-code", kind: "qr",
     title: "Gerador de QR Code grátis (JPG, PNG e SVG)",
     desc: "Crie QR Codes para links, textos, Wi-Fi e contatos. Baixe em JPG, PNG ou SVG, sem cadastro e sem marca d'água.",
@@ -82,14 +94,14 @@ const raw = [
 ];
 
 export const catOf = (t) => (t.kind === "qr" ? "qr" : /pdf/.test(t.kind) ? "pdf" : "img");
-export const iconOf = (t) => (/pdf/.test(t.kind) ? "pdf" : t.kind === "qr" ? "qr" : t.kind === "compress" ? "compress" : t.src === "HEIC" ? "photo" : "convert");
+export const iconOf = (t) => (/pdf/.test(t.kind) ? "pdf" : t.kind === "qr" ? "qr" : t.kind === "imgkb" ? "compress" : t.kind === "imgresize" ? "resize" : t.kind === "compress" ? "compress" : t.src === "HEIC" ? "photo" : "convert");
 export const tile = (name, cat, cls = "tile") => `<span class="${cls}" data-cat="${cat}">${icon(name)}</span>`;
 
 export const nameOf = (t) =>
-  t.kind === "wordpdf" ? "Word para PDF" : t.kind === "imgpdf" ? "Imagem para PDF" : t.kind === "pdfjpg" ? "PDF para JPG" : t.kind === "pdfmerge" ? "Juntar PDF" : t.kind === "pdfsplit" ? "Dividir PDF" : t.kind === "pdforg" ? "Organizar PDF" : t.kind === "pdfedit" ? "Editar PDF" : t.kind === "conv" ? `${t.src} para ${t.dst}` : t.kind === "compress" ? "Comprimir imagem" : "Gerador de QR Code";
+  t.kind === "imgkb" ? "Reduzir foto para KB" : t.kind === "imgresize" ? "Redimensionar imagem" : t.kind === "wordpdf" ? "Word para PDF" : t.kind === "imgpdf" ? "Imagem para PDF" : t.kind === "pdfjpg" ? "PDF para JPG" : t.kind === "pdfmerge" ? "Juntar PDF" : t.kind === "pdfsplit" ? "Dividir PDF" : t.kind === "pdforg" ? "Organizar PDF" : t.kind === "pdfedit" ? "Editar PDF" : t.kind === "conv" ? `${t.src} para ${t.dst}` : t.kind === "compress" ? "Comprimir imagem" : "Gerador de QR Code";
 
 export const blurb = (t) =>
-  t.kind === "wordpdf" ? "Documento do Word vira PDF" : t.kind === "imgpdf" ? "Monte um PDF com suas imagens" : t.kind === "pdfjpg" ? "Cada página vira um JPG" : t.kind === "pdfmerge" ? "Una vários PDFs em um só" : t.kind === "pdfsplit" ? "Separe ou extraia páginas" : t.kind === "pdforg" ? "Gire, apague e reordene páginas" : t.kind === "pdfedit" ? "Texto, assinatura, destaque e tarja" : t.kind === "conv" ? `Converta ${t.src} em ${t.dst}` : t.kind === "compress" ? "Reduza o tamanho de fotos" : "Crie QR Codes em JPG, PNG ou SVG";
+  t.kind === "imgkb" ? "Foto no tamanho que o site pede" : t.kind === "imgresize" ? "Diminua ou aumente fotos" : t.kind === "wordpdf" ? "Documento do Word vira PDF" : t.kind === "imgpdf" ? "Monte um PDF com suas imagens" : t.kind === "pdfjpg" ? "Cada página vira um JPG" : t.kind === "pdfmerge" ? "Una vários PDFs em um só" : t.kind === "pdfsplit" ? "Separe ou extraia páginas" : t.kind === "pdforg" ? "Gire, apague e reordene páginas" : t.kind === "pdfedit" ? "Texto, assinatura, destaque e tarja" : t.kind === "conv" ? `Converta ${t.src} em ${t.dst}` : t.kind === "compress" ? "Reduza o tamanho de fotos" : "Crie QR Codes em JPG, PNG ou SVG";
 
 export const toolCards = (list) =>
   `<div class="tools">${list

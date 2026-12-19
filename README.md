@@ -7,6 +7,8 @@ Ferramentas simples de conversão, grátis e sem cadastro, que funcionam no seu 
 - HEIC para JPG e para PNG
 - PNG, JPG e WebP: conversões entre eles
 - Comprimir imagem (JPG, PNG e WebP), com qualidade e tamanho ajustáveis
+- Reduzir foto para KB: diz o limite (50 KB, 100 KB...) e o site ajusta qualidade e dimensões até caber
+- Redimensionar imagem: em pixels, porcentagem ou pré-ajustes, com nitidez opcional
 - Gerador de QR Code em JPG, PNG e SVG, sempre com fundo branco
 - Word para PDF (DOCX, DOC, ODT e RTF) com o LibreOffice em WebAssembly, no navegador; o conversor (cerca de 75 MB) é baixado na primeira vez e fica no cache do navegador
 - PDF: Organizar (juntar, dividir, girar, tirar e reordenar páginas, numa tela só), Imagem para PDF e PDF para JPG

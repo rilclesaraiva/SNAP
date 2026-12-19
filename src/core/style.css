@@ -105,6 +105,13 @@ textarea{width:100%;min-height:96px}
 .cookie{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;max-width:560px;margin:0 auto}
 .cookie[hidden]{display:none}
 .cookie p{margin:0}
+.sub{font-size:16px;margin:18px 0 8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{font:inherit;font-size:14px;padding:8px 14px;border-radius:8px;border:1.5px solid var(--dash);background:var(--card);color:inherit;cursor:pointer}
+.chip.on{background:var(--amb);border-color:var(--amb);color:#1E1A16;font-weight:700}
+.chips input[type=number]{width:170px}
+.note{color:var(--mut);font-size:14px;margin:10px 0 0}
+.chk{display:flex;gap:8px;align-items:center}
 .priv{display:flex;gap:8px;align-items:center;color:var(--grn);font-size:14px;font-weight:600;margin:10px 0 0}
 .faq details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
 .faq summary{cursor:pointer;font-weight:700}

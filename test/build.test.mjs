@@ -153,3 +153,11 @@ test("anúncios: com o interruptor desligado, nada de anúncio nem de aviso de c
   assert.equal(/Adsterra/.test(read("privacidade/index.html")), cfg.ADS_ON);
   assert.match(read("privacidade/index.html"), cfg.ADS_ON ? /pela rede Adsterra/ : /não exibe anúncios/);
 });
+
+test("Reduzir foto para KB e Redimensionar imagem: páginas, catálogo e cliente", () => {
+  const kb = read("reduzir-foto-para-kb/index.html"), rs = read("redimensionar-imagem/index.html");
+  assert.match(kb, /data-kb="100"/); assert.match(kb, /initResize\("kb"\)/);
+  assert.match(rs, /id="sharp"/); assert.match(rs, /initResize\("dim"\)/);
+  assert.match(read("app.js"), /window\.initResize = function/);
+  assert.match(read("sitemap.xml"), /reduzir-foto-para-kb/);
+});
