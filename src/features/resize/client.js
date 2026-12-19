@@ -102,38 +102,36 @@
     const finish = (it, f, blob, name, text, cls) => {
       it.thumb(blob); it.set(text, cls); it.button("Baixar", () => download(blob, name)); batch.add(blob, name); all.hidden = batch.count() < 2;
     };
-    if (mode0 === "kb") {
-      const other = $("#kbother"); let kb = 100;
-      const chips = [...document.querySelectorAll("#chips .chip")];
-      const mark = () => chips.forEach((c) => c.classList.toggle("on", !other.value && +c.dataset.kb === kb));
-      chips.forEach((c) => c.addEventListener("click", () => { kb = +c.dataset.kb; other.value = ""; mark(); }));
-      other.addEventListener("input", () => { if (+other.value > 0) kb = +other.value; mark(); });
-      mark();
-      setupDrop(drop, input, async (files) => {
-        for (const f of files) {
-          const it = addItem(list, f), limit = kb * 1024;
-          try {
-            if (f.size <= limit && f.type === "image/jpeg") { finish(it, f, f, f.name, "Já cabe: " + fmtSize(f.size) + " (limite " + fmtSize(limit) + "). Mantida como está.", "ok"); continue; }
-            const r = await toLimit(f, limit), name = baseName(f.name) + "-" + kb + "kb.jpg";
-            const txt = fmtSize(f.size) + " → " + fmtSize(r.blob.size) + " · " + r.w + " x " + r.h + " px";
-            finish(it, f, r.blob, name, r.fits ? txt + " · cabe em " + fmtSize(limit) : "Não coube em " + fmtSize(limit) + ". Menor possível: " + fmtSize(r.blob.size) + " · " + r.w + " x " + r.h + " px", r.fits ? "ok" : "err");
-          } catch (e) { it.set(e.message || "Erro ao reduzir.", "err"); }
-        }
-      });
-      return;
-    }
+    // --- aba KB
+    const other = $("#kbother"); let kb = 100;
+    const chips = [...document.querySelectorAll("#chips .chip")];
+    const mark = () => chips.forEach((c) => c.classList.toggle("on", !other.value && +c.dataset.kb === kb));
+    chips.forEach((c) => c.addEventListener("click", () => { kb = +c.dataset.kb; other.value = ""; mark(); }));
+    other.addEventListener("input", () => { if (+other.value > 0) kb = +other.value; mark(); });
+    mark();
     const ui = { w: $("#w"), h: $("#h"), pct: $("#pct"), pre: $("#pre"), lock: $("#lock"), sharp: $("#sharp") };
     let mode = "px";
-    document.querySelectorAll("#modes .chip").forEach((c) => c.addEventListener("click", () => {
-      mode = c.dataset.mode;
-      document.querySelectorAll("#modes .chip").forEach((x) => x.classList.toggle("on", x === c));
-      ["px", "pct", "pre"].forEach((m) => { $("#m-" + m).hidden = m !== mode; });
-      $("#hint").hidden = mode !== "px";
-    }));
+    const setMode = (m) => {
+      mode = m;
+      document.querySelectorAll("#modes .chip").forEach((x) => x.classList.toggle("on", x.dataset.mode === m));
+      ["px", "pct", "pre", "kb"].forEach((k) => { $("#m-" + k).hidden = k !== m; });
+      $("#hint").hidden = m !== "px";
+      $("#opts").hidden = m === "kb";
+    };
+    document.querySelectorAll("#modes .chip").forEach((c) => c.addEventListener("click", () => setMode(c.dataset.mode)));
+    setMode(mode0 === "kb" ? "kb" : "px");
     setupDrop(drop, input, async (files) => {
       for (const f of files) {
         const it = addItem(list, f);
         try {
+          if (mode === "kb") {
+            const limit = kb * 1024;
+            if (f.size <= limit && f.type === "image/jpeg") { finish(it, f, f, f.name, "Já cabe: " + fmtSize(f.size) + " (limite " + fmtSize(limit) + "). Mantida como está.", "ok"); continue; }
+            const r = await toLimit(f, limit), name = baseName(f.name) + "-" + kb + "kb.jpg";
+            const txt = fmtSize(f.size) + " → " + fmtSize(r.blob.size) + " · " + r.w + " x " + r.h + " px";
+            finish(it, f, r.blob, name, r.fits ? txt + " · cabe em " + fmtSize(limit) : "Não coube em " + fmtSize(limit) + ". Menor possível: " + fmtSize(r.blob.size) + " · " + r.w + " x " + r.h + " px", r.fits ? "ok" : "err");
+            continue;
+          }
           const { img, url } = await fileToImage(f);
           const { w: w0, h: h0 } = dims(img);
           const { w, h } = targetSize(mode, w0, h0, ui);
@@ -145,7 +143,7 @@
           const blob = await canvasToBlob(out, type, 0.92), name = baseName(f.name) + "-" + w + "x" + h + "." + EXT[type];
           const aviso = grow > 2 ? " · Aumentar mais de 2x deixa a imagem macia" : "";
           finish(it, f, blob, name, w0 + " x " + h0 + " → " + w + " x " + h + " · " + fmtSize(f.size) + " → " + fmtSize(blob.size) + aviso, "ok");
-        } catch (e) { it.set(e.message || "Erro ao redimensionar.", "err"); }
+        } catch (e) { it.set(e.message || "Erro ao processar.", "err"); }
       }
     });
   };

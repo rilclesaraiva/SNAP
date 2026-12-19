@@ -78,7 +78,8 @@ test("a página inicial tem a busca, a marca SNAP (sem castor) e as ferramentas 
   assert.doesNotMatch(c, /castor/i);
   assert.doesNotMatch(read("favicon.svg"), /castor/i);
   assert.match(c, /id="imagem"/);
-  for (const t of tools) assert.ok(c.includes(`href="/${t.slug}/"`), t.slug);
+  for (const t of tools.filter((x) => !x.entry)) assert.ok(c.includes(`href="/${t.slug}/"`), t.slug);
+  assert.ok(!c.includes('href="/reduzir-foto-para-kb/"'), "entrada não ganha cartão na home");
 });
 
 test("manifesto do app: nome SNAP, ícones existem e as páginas apontam para ele", () => {
@@ -154,10 +155,11 @@ test("anúncios: com o interruptor desligado, nada de anúncio nem de aviso de c
   assert.match(read("privacidade/index.html"), cfg.ADS_ON ? /pela rede Adsterra/ : /não exibe anúncios/);
 });
 
-test("Reduzir foto para KB e Redimensionar imagem: páginas, catálogo e cliente", () => {
+test("Redimensionar imagem é uma ferramenta só (px, %, pré-ajustes e KB); reduzir-foto-para-kb é só outra entrada", () => {
   const kb = read("reduzir-foto-para-kb/index.html"), rs = read("redimensionar-imagem/index.html");
-  assert.match(kb, /data-kb="100"/); assert.match(kb, /initResize\("kb"\)/);
-  assert.match(rs, /id="sharp"/); assert.match(rs, /initResize\("dim"\)/);
+  for (const c of [kb, rs]) for (const m of ['data-mode="px"', 'data-mode="pct"', 'data-mode="pre"', 'data-mode="kb"', 'data-kb="100"', 'id="sharp"']) assert.ok(c.includes(m), m);
+  assert.match(kb, /initResize\("kb"\)/); assert.match(rs, /initResize\("px"\)/);
   assert.match(read("app.js"), /window\.initResize = function/);
   assert.match(read("sitemap.xml"), /reduzir-foto-para-kb/);
+  assert.ok(!rs.includes('href="/reduzir-foto-para-kb/"'), "Outras ferramentas não repete a entrada");
 });

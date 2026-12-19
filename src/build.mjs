@@ -14,7 +14,7 @@ import { render as renderPages } from "./features/pages/page.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (p) => readFileSync(join(here, p), "utf8");
-const renderers = { conv: renderConvert, compress: renderCompress, imgkb: renderResize, imgresize: renderResize, qr: renderQr, pdfmerge: renderPdf, pdfsplit: renderPdf, pdforg: renderPdf, pdfedit: renderPdf, wordpdf: renderWord, imgpdf: renderPdf, pdfjpg: renderPdf };
+const renderers = { conv: renderConvert, compress: renderCompress, imgresize: renderResize, qr: renderQr, pdfmerge: renderPdf, pdfsplit: renderPdf, pdforg: renderPdf, pdfedit: renderPdf, wordpdf: renderWord, imgpdf: renderPdf, pdfjpg: renderPdf };
 
 export function build(out = "dist") {
   rmSync(out, { recursive: true, force: true });
