@@ -309,7 +309,7 @@ window.initPdfEdit = function () {
   const txt = $("#txt"), selbar = $("#selbar"), warn = $("#warn"), go = $("#go"), msg = $("#msg"), res = $("#res"), pad = $("#pad");
   let file = null, pdfd = null, n = 0, cur = 0, view = { w: 1, h: 1 }, scale = 1, items = [], hist = [], sel = null, tool = "swap", uid = 0, task = null, rtok = 0;
   let tcolor = "#1E1A16", hcolor = "#FFE600", bold = false, drag = null, typed = false;
-  let bcolor = "auto", picking = false, runs = {}, swSel = null; const bolds = {};
+  let hand = false, bcolor = "auto", picking = false, runs = {}, swSel = null; const bolds = {};
   const get = (id) => items.find((o) => o.id === id);
   function say(t, err) { msg.textContent = t || ""; msg.className = "note" + (err ? " err" : ""); }
   const rmode = () => (document.querySelector('input[name="rm"]:checked') || {}).value || "redact";
@@ -438,22 +438,49 @@ window.initPdfEdit = function () {
     resolveAuto(); say("Troquei " + c + (c === 1 ? " trecho." : " trechos.") + " Toque em Criar PDF quando terminar."); await findAll();
   }
 
+  // ---- zoom e página ----
+  const pgw = $("#pgw"); let zoom = 1, pageObj = null, ztok = 0, zt = 0;
+  function zoomSizes() {
+    const cssW = Math.max(120, sheet.clientWidth || 320) * zoom; scale = cssW / view.w;
+    cv.style.width = cssW + "px"; cv.style.height = Math.round(view.h * scale) + "px"; pgw.style.width = cssW + "px"; pgw.style.height = cv.style.height;
+  }
+  async function renderCanvas() {
+    if (!pageObj) return; const my = rtok, z = ++ztok;
+    const cap = 4096 / Math.max(view.w, view.h), s = Math.min(scale * Math.min(window.devicePixelRatio || 1, 2), cap), v = pageObj.getViewport({ scale: s });
+    if (task) { try { task.cancel(); } catch (e) { /* já terminou */ } }
+    const tmp = document.createElement("canvas"); tmp.width = Math.round(v.width); tmp.height = Math.round(v.height);
+    const ctx = tmp.getContext("2d"); ctx.fillStyle = "#F7F5EE"; ctx.fillRect(0, 0, tmp.width, tmp.height);
+    task = pageObj.render({ canvasContext: ctx, viewport: v });
+    try { await task.promise; } catch (e) { return; /* cancelado por outra página ou outro zoom */ }
+    if (my !== rtok || z !== ztok) return;
+    cv.width = tmp.width; cv.height = tmp.height; cv.getContext("2d", { willReadFrequently: true }).drawImage(tmp, 0, 0);
+    resolveAuto(); if (tool === "swap") await ensureRuns(cur);
+    if (my === rtok && z === ztok) drawOv();
+  }
   async function showPage(k) {
     cur = k; const my = ++rtok; pno.textContent = "Página " + (k + 1) + " de " + n;
     const page = await pdfd.getPage(k + 1); if (my !== rtok) return;
-    const base = page.getViewport({ scale: 1 }); view = { w: base.width, h: base.height };
-    const cssW = sheet.clientWidth || 320; scale = cssW / view.w;
-    const v = page.getViewport({ scale: scale * Math.min(window.devicePixelRatio || 1, 2) });
-    if (task) { try { task.cancel(); } catch (e) { /* já terminou */ } }
-    cv.width = Math.round(v.width); cv.height = Math.round(v.height); cv.style.width = cssW + "px"; cv.style.height = Math.round(view.h * scale) + "px"; ov.style.height = cv.style.height;
-    const ctx = cv.getContext("2d"); ctx.fillStyle = "#F7F5EE"; ctx.fillRect(0, 0, cv.width, cv.height);
-    drawOv();
-    task = page.render({ canvasContext: ctx, viewport: v });
-    try { await task.promise; } catch (e) { return; /* cancelado por outra página */ }
-    if (my !== rtok) return;
-    resolveAuto(); if (tool === "swap") await ensureRuns(k);
-    if (my === rtok) drawOv();
+    pageObj = page; const base = page.getViewport({ scale: 1 }); view = { w: base.width, h: base.height };
+    zoomSizes(); drawOv(); await renderCanvas();
   }
+  function zbarSync() {
+    $("#zval").textContent = Math.round(zoom * 100) + "%"; $("#zout").disabled = zoom <= 0.5; $("#zin").disabled = zoom >= 3;
+    $("#hand").className = "btn sm" + (hand ? "" : " sec"); $("#hand").setAttribute("aria-pressed", String(hand));
+  }
+  function setZoom(z, ax, ay) {
+    z = Math.max(0.5, Math.min(3, Math.round(z * 100) / 100)); if (Math.abs(z - 1) < 0.04) z = 1; if (z === zoom) return;
+    if (ax === undefined) { ax = sheet.clientWidth / 2; ay = Math.min(sheet.clientHeight, window.innerHeight) / 2; }
+    const ow = pgw.offsetWidth || 1, oh = pgw.offsetHeight || 1, px = (sheet.scrollLeft + ax) / ow, py = (sheet.scrollTop + ay) / oh;
+    zoom = z; sheet.classList.toggle("zoomed", z !== 1); zoomSizes(); drawOv();
+    sheet.scrollLeft = px * pgw.offsetWidth - ax; sheet.scrollTop = py * pgw.offsetHeight - ay;
+    zbarSync(); clearTimeout(zt); zt = setTimeout(renderCanvas, 160);
+  }
+  const STEPS = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3];
+  $("#zin").addEventListener("click", () => setZoom(STEPS.find((v) => v > zoom + 0.01) || 3));
+  $("#zout").addEventListener("click", () => setZoom([...STEPS].reverse().find((v) => v < zoom - 0.01) || 0.5));
+  $("#zval").addEventListener("click", () => setZoom(1)); $("#zfit").addEventListener("click", () => { setZoom(1); sheet.scrollLeft = 0; });
+  $("#hand").addEventListener("click", () => { hand = !hand; zbarSync(); drawOv(); });
+  sheet.addEventListener("wheel", (e) => { if (!e.ctrlKey) return; e.preventDefault(); const r = sheet.getBoundingClientRect(); setZoom(zoom * Math.exp(-e.deltaY * 0.0025), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
   function mk(o) {
     const px = (v) => v * scale + "px"; let el;
     if (o.type === "text") { el = document.createElement("div"); el.className = "it tx"; el.textContent = o.text; el.style.fontSize = px(o.size); el.style.color = o.color; el.style.fontWeight = o.bold ? "700" : "400"; }
@@ -472,7 +499,7 @@ window.initPdfEdit = function () {
   function drawOv() {
     ov.replaceChildren(...items.filter((o) => o.page === cur).map(mk), ...runEls());
     selbar.hidden = sel === null; warn.hidden = !items.some((o) => o.type === "cover");
-    ov.style.touchAction = tool === "hl" || tool === "redact" ? "none" : "pan-y";
+    ov.style.touchAction = hand || tool === "hl" || tool === "redact" ? "none" : "pan-x pan-y"; ov.style.cursor = picking ? "crosshair" : hand ? "grab" : "";
   }
   function snap() { hist.push(items.map((o) => ({ ...o }))); if (hist.length > 60) hist.shift(); }
   function select(id) {
@@ -489,9 +516,14 @@ window.initPdfEdit = function () {
   function add(o) { snap(); o.id = ++uid; o.page = cur; items.push(o); typed = false; select(o.id); }
   const pt = (e) => { const r = ov.getBoundingClientRect(); return [(e.clientX - r.left) / scale, (e.clientY - r.top) / scale]; };
 
+  const ptrs = new Map(); let pinch = null;
+  const pdist = () => { const [a, b] = [...ptrs.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; };
   ov.addEventListener("pointerdown", (e) => {
+    ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+    if (ptrs.size === 2) { if (drag && drag.box) drag.box.remove(); drag = null; pinch = { d0: pdist(), z0: zoom }; return; }
     const t = e.target.closest("[data-id]"), [x, y] = pt(e);
     if (picking) { pickAt(x, y); return; }
+    if (hand) { drag = { mode: "pan", sx: e.clientX, sy: e.clientY, sl: sheet.scrollLeft, st: sheet.scrollTop }; ov.setPointerCapture(e.pointerId); ov.style.cursor = "grabbing"; return; }
     if (t) {
       const o = get(+t.dataset.id); if (sel !== o.id) { typed = false; select(o.id); }
       if (o.type === "swap") return;
@@ -504,7 +536,10 @@ window.initPdfEdit = function () {
     drag = { mode: "tap", x, y };
   });
   ov.addEventListener("pointermove", (e) => {
+    if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pinch) { if (ptrs.size >= 2) { const r = sheet.getBoundingClientRect(), [a, b] = [...ptrs.values()]; setZoom(pinch.z0 * pdist() / pinch.d0, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top); } return; }
     if (!drag) return; const [x, y] = pt(e);
+    if (drag.mode === "pan") { sheet.scrollLeft = drag.sl - (e.clientX - drag.sx); sheet.scrollTop = drag.st - (e.clientY - drag.sy); return; }
     if (drag.mode === "move") {
       const o = get(drag.id); if (!o) return;
       if (!drag.moved && Math.hypot(x - drag.sx, y - drag.sy) * scale > 4) { drag.moved = true; snap(); }
@@ -516,9 +551,11 @@ window.initPdfEdit = function () {
       const b = drag.box.style; b.left = Math.min(drag.x0, drag.x1) * scale + "px"; b.top = Math.min(drag.y0, drag.y1) * scale + "px"; b.width = Math.abs(drag.x1 - drag.x0) * scale + "px"; b.height = Math.abs(drag.y1 - drag.y0) * scale + "px";
     }
   });
-  ov.addEventListener("pointercancel", () => { if (drag && drag.box) drag.box.remove(); drag = null; });
-  ov.addEventListener("pointerup", () => {
-    const d = drag; drag = null; if (!d) return;
+  const lift = (e) => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; };
+  ov.addEventListener("pointercancel", (e) => { lift(e); if (drag && drag.box) drag.box.remove(); drag = null; ov.style.cursor = hand ? "grab" : ""; });
+  ov.addEventListener("pointerup", (e) => {
+    lift(e); const d = drag; drag = null; if (!d) return;
+    if (d.mode === "pan") { ov.style.cursor = "grab"; return; }
     if (d.mode === "rect") {
       d.box.remove(); const w = Math.abs(d.x1 - d.x0), h = Math.abs(d.y1 - d.y0);
       if (w * scale < 8 || h * scale < 6) return;
@@ -613,13 +650,13 @@ window.initPdfEdit = function () {
     try {
       const d = await openPdf(f); const lib = await pdfJs();
       pdfd = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise;
-      file = f; n = d.getPageCount(); items = []; hist = []; sel = null; cur = 0; runs = {}; closeSw(); fhits = [];
+      file = f; n = d.getPageCount(); items = []; hist = []; sel = null; cur = 0; runs = {}; zoom = 1; sheet.classList.remove("zoomed"); zbarSync(); closeSw(); fhits = [];
       info.textContent = f.name + " · " + n + " página" + (n === 1 ? "" : "s") + " · " + fmtSize(f.size);
       drop.hidden = true; ed.hidden = false; say(""); await showPage(0);
     } catch (e) { file = null; pdfd = null; ed.hidden = true; drop.hidden = false; say(e.message || "Não consegui abrir este PDF.", true); }
   });
 
-  syncCtl();
+  syncCtl(); zbarSync();
   // ---- criar o PDF ----
   const hex = (c, rgb) => rgb(parseInt(c.slice(1, 3), 16) / 255, parseInt(c.slice(3, 5), 16) / 255, parseInt(c.slice(5, 7), 16) / 255);
   async function build() {

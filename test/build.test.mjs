@@ -110,6 +110,13 @@ test("Editar PDF tem Trocar texto, Localizar e trocar e o seletor de cor da tarj
   assert.match(read("app.js"), /type: "swap"/);
 });
 
+test("Editar PDF tem zoom e mãozinha para mover a folha", () => {
+  const h = read("editar-pdf/index.html");
+  for (const id of ["zin", "zout", "zval", "zfit", "hand", "pgw"]) assert.match(h, new RegExp('id="' + id + '"'), id);
+  assert.match(h, /Dá para dar zoom na página\?/);
+  assert.match(read("app.js"), /ctrlKey/);
+});
+
 test("as páginas de PDF carregam a pdf-lib de versão fixa e existem na home", () => {
   assert.match(read("app.js"), /\/lib\/pdf-lib-1\.17\.1\.min\.js/);
   assert.match(read("app.js"), /\/lib\/pdfjs-3\.11\.174\.min\.js/);

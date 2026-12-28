@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Editar PDF: zoom e mãozinha (28/12/2026, prévia SVG aprovada)
+- Barra acima da folha: − e + (50% a 300%), número do zoom (toque volta a 100%), Ajustar (largura da tela) e Mover (mãozinha). Também dá zoom com Ctrl + roda do mouse e com dois dedos no celular (pinça não testada em aparelho real).
+- Mãozinha ligada: arrastar move a página. Desligada (padrão): arrastar mexe no que foi posto. O que já foi posto acompanha o zoom e o PDF final não muda de tamanho.
+- A página é redesenhada na nitidez do zoom (limite de 4096 px no lado maior).
+
 ### Editar PDF: trocar texto e cores na tarja (28/12/2026, prévia SVG aprovada; pedido de uma colega do mantenedor)
 - Nova aba "Trocar texto": toque num texto do PDF e digite o novo. O trecho antigo é apagado de verdade (a página vira imagem, como no Tarjar de verdade, e o texto restante continua selecionável) e o novo entra no mesmo lugar e tamanho, em Helvetica (negrito se o original for). Só vale para PDF com texto de verdade e texto na horizontal.
 - "Localizar e trocar em todas as páginas": conta as ocorrências, destaca na página, troca todas ou só a primeira. Acha texto que está dentro de um mesmo trecho da linha.
