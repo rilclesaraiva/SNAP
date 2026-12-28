@@ -188,8 +188,8 @@ h1{font-size:28px}
 .it.hl{opacity:.45}
 .it.bk{background:#121212}
 .it.sel{outline:2px dashed var(--amb2);outline-offset:2px}
-.tools2{display:flex;gap:4px;margin-top:14px}
-.tools2 button{flex:1 1 0;min-width:0;font:inherit;font-size:13px;font-weight:700;padding:8px 2px;border:1.5px solid var(--dash);border-radius:8px;background:none;color:var(--ink);cursor:pointer}
+.tools2{display:flex;flex-wrap:wrap;gap:4px;margin-top:14px}
+.tools2 button{flex:1 1 30%;min-width:0;font:inherit;font-size:13px;font-weight:700;padding:8px 2px;border:1.5px solid var(--dash);border-radius:8px;background:none;color:var(--ink);cursor:pointer}
 .tools2 button[aria-selected=true]{border-color:var(--amb);background:var(--tint)}
 .pane{margin-top:12px}
 .pane input[type=text]{width:100%;font:inherit;padding:10px;border:1.5px solid var(--dash);border-radius:8px;background:var(--card);color:var(--ink)}
@@ -293,3 +293,16 @@ a.btn{display:inline-flex;align-items:center;gap:8px}
 @keyframes fadeup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .item,.thanks,[id^=m-]:not([hidden]),.pane:not([hidden]){animation:fadeup var(--entra) both}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Editar PDF: trocar texto, cores da tarja */
+.it.sw{cursor:pointer;line-height:1;overflow:visible}
+.it.sw span{position:absolute;white-space:pre;font-family:Helvetica,Arial,"Liberation Sans",sans-serif}
+.run{position:absolute;box-sizing:border-box;border:1.5px dashed var(--amb);border-radius:3px;pointer-events:none}
+.run.hit{background:rgba(242,169,0,.4)}
+.run.pick{border-style:solid;background:rgba(242,169,0,.25)}
+.fr{margin-top:12px;border:1.5px solid var(--dash);border-radius:10px;padding:10px}
+.fr summary{font-weight:700;cursor:pointer}
+.fr label{display:block;margin-top:10px;font-size:14px;color:var(--mut)}
+.boxc{margin-top:10px;padding:10px;border:1.5px solid var(--dash);border-radius:10px}
+.swatch{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--dash);display:inline-block}
+.pane input#bhex{width:110px}

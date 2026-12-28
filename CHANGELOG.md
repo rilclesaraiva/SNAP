@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Editar PDF: trocar texto e cores na tarja (28/12/2026, prévia SVG aprovada; pedido de uma colega do mantenedor)
+- Nova aba "Trocar texto": toque num texto do PDF e digite o novo. O trecho antigo é apagado de verdade (a página vira imagem, como no Tarjar de verdade, e o texto restante continua selecionável) e o novo entra no mesmo lugar e tamanho, em Helvetica (negrito se o original for). Só vale para PDF com texto de verdade e texto na horizontal.
+- "Localizar e trocar em todas as páginas": conta as ocorrências, destaca na página, troca todas ou só a primeira. Acha texto que está dentro de um mesmo trecho da linha.
+- Cobrir e Tarjar de verdade ganham seletor de cor: Automática (pega o fundo da página ao redor, padrão), Branco, Preto, 8 cores prontas, campo hexadecimal e "Pegar da página" (conta-gotas). O aviso de que o Cobrir mantém o texto no arquivo continua.
+- Abas do Editar PDF em duas linhas no celular; a pílula que desliza passou a funcionar nelas (faltava a classe `slide`).
+
 ### Reformulação do visual e da navegação (19/12/2026, prévia SVG aprovada)
 - Cabeçalho com menu no celular (PDF e Imagem em listas, QR Code, Calculadoras "Em breve", Sobre/Contato/Privacidade, apoio e GitHub). O botão "Apoie o projeto" saiu do topo: fica no menu, no rodapé e num cartão que aparece depois do download ("Agora não" some com ele nesta visita).
 - Início: faixa curta com o lema, "Mais usadas" (4 cartões), filtro Tudo/PDF/Imagem/QR Code e lista por grupo, uma linha por ferramenta, com frase de uso real. O trio de benefícios virou o bloco "Feito por uma pessoa, aberto pra todo mundo".

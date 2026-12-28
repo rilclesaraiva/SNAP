@@ -11,7 +11,7 @@ Ferramentas simples de conversão, grátis e sem cadastro, que funcionam no seu 
 - Gerador de QR Code em JPG, PNG e SVG, sempre com fundo branco
 - Word para PDF (DOCX, DOC, ODT e RTF) com o LibreOffice em WebAssembly, no navegador; o conversor (cerca de 75 MB) é baixado na primeira vez e fica no cache do navegador
 - PDF: Organizar (juntar, dividir, girar, tirar e reordenar páginas, numa tela só), Imagem para PDF e PDF para JPG
-- Editar PDF: escrever texto, pôr imagem e assinatura, destacar e esconder trechos (Cobrir ou Tarjar de verdade); não muda o texto original do PDF
+- Editar PDF: trocar o texto que já está no PDF (tocando nele ou com Localizar e trocar), escrever texto, pôr imagem e assinatura, destacar e esconder trechos (Cobrir ou Tarjar de verdade, com escolha de cor); a troca só funciona em PDF com texto de verdade
 
 ## Privacidade e permissões
 

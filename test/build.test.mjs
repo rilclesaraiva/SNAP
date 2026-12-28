@@ -99,6 +99,17 @@ test("Editar PDF explica Cobrir e Tarjar de verdade, com o aviso de que cobrir n
   assert.match(h, /Tarjar de verdade/);
 });
 
+test("Editar PDF tem Trocar texto, Localizar e trocar e o seletor de cor da tarja", () => {
+  const h = read("editar-pdf/index.html");
+  assert.match(h, /data-t="swap"[^>]*>Trocar texto/);
+  assert.match(h, /id="fnd"/); assert.match(h, /id="fall"/);
+  assert.match(h, /data-b="auto"/); assert.match(h, /id="bhex"/); assert.match(h, /id="bpick"/);
+  assert.match(h, /Pegar da página/);
+  assert.match(h, /class="tools2 slide"/);
+  assert.doesNotMatch(h, /Ainda não\. Dá para escrever por cima/);
+  assert.match(read("app.js"), /type: "swap"/);
+});
+
 test("as páginas de PDF carregam a pdf-lib de versão fixa e existem na home", () => {
   assert.match(read("app.js"), /\/lib\/pdf-lib-1\.17\.1\.min\.js/);
   assert.match(read("app.js"), /\/lib\/pdfjs-3\.11\.174\.min\.js/);

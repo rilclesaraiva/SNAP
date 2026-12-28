@@ -307,11 +307,136 @@ window.initPdfOrganize = function (preset) {
 window.initPdfEdit = function () {
   const drop = $("#drop"), input = $("#file"), ed = $("#ed"), info = $("#info"), sheet = $("#sheet"), cv = $("#cv"), ov = $("#ov"), pno = $("#pno");
   const txt = $("#txt"), selbar = $("#selbar"), warn = $("#warn"), go = $("#go"), msg = $("#msg"), res = $("#res"), pad = $("#pad");
-  let file = null, pdfd = null, n = 0, cur = 0, view = { w: 1, h: 1 }, scale = 1, items = [], hist = [], sel = null, tool = "text", uid = 0, task = null, rtok = 0;
+  let file = null, pdfd = null, n = 0, cur = 0, view = { w: 1, h: 1 }, scale = 1, items = [], hist = [], sel = null, tool = "swap", uid = 0, task = null, rtok = 0;
   let tcolor = "#1E1A16", hcolor = "#FFE600", bold = false, drag = null, typed = false;
+  let bcolor = "auto", picking = false, runs = {}, swSel = null; const bolds = {};
   const get = (id) => items.find((o) => o.id === id);
   function say(t, err) { msg.textContent = t || ""; msg.className = "note" + (err ? " err" : ""); }
   const rmode = () => (document.querySelector('input[name="rm"]:checked') || {}).value || "redact";
+
+  // ---- cor: pegar do fundo da página ----
+  const luma = (h) => (0.299 * parseInt(h.slice(1, 3), 16) + 0.587 * parseInt(h.slice(3, 5), 16) + 0.114 * parseInt(h.slice(5, 7), 16)) / 255;
+  const txtOn = (bg) => (bg && bg[0] === "#" && luma(bg) < 0.45 ? "#FFFFFF" : "#1E1A16");
+  const toHex = (r, g, b) => "#" + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, "0")).join("").toUpperCase();
+  // cor que mais aparece nas faixas (x, y, largura, altura em pixels do canvas); o fundo da tela (#F7F5EE) vale como branco do papel
+  function modeColor(ctx, strips) {
+    const W = ctx.canvas.width, H = ctx.canvas.height, bins = new Map();
+    for (const st of strips) {
+      const sx = Math.max(0, Math.round(st[0])), sy = Math.max(0, Math.round(st[1])), sw = Math.min(W - sx, Math.round(st[2])), sh = Math.min(H - sy, Math.round(st[3]));
+      if (sw < 1 || sh < 1) continue;
+      const d = ctx.getImageData(sx, sy, sw, sh).data;
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] < 8) continue;
+        const k = ((d[i] >> 4) << 8) | ((d[i + 1] >> 4) << 4) | (d[i + 2] >> 4); let b = bins.get(k);
+        if (!b) { b = [0, 0, 0, 0]; bins.set(k, b); }
+        b[0]++; b[1] += d[i]; b[2] += d[i + 1]; b[3] += d[i + 2];
+      }
+    }
+    let best = null; bins.forEach((b) => { if (!best || b[0] > best[0]) best = b; });
+    if (!best) return "#FFFFFF";
+    const r = best[1] / best[0], g = best[2] / best[0], b = best[3] / best[0];
+    if (Math.abs(r - 247) <= 3 && Math.abs(g - 245) <= 3 && Math.abs(b - 238) <= 3) return "#FFFFFF";
+    return toHex(r, g, b);
+  }
+  // faixas finas logo fora do retângulo (em pontos da página), na escala k do canvas
+  const ring = (k, x, y, w, h) => {
+    const X0 = x * k, Y0 = y * k, X1 = (x + w) * k, Y1 = (y + h) * k, o = 3, t = 2;
+    return [[X0 - o - t, Y0 - o - t, X1 - X0 + 2 * (o + t), t], [X0 - o - t, Y1 + o, X1 - X0 + 2 * (o + t), t], [X0 - o - t, Y0, t, Y1 - Y0], [X1 + o, Y0, t, Y1 - Y0]];
+  };
+  const sampleBox = (o) => modeColor(cv.getContext("2d"), ring(cv.width / view.w, o.x, o.y, o.w, o.h));
+  const boxColor = (o) => (bcolor === "auto" ? sampleBox(o) : bcolor);
+  const resolveAuto = () => items.forEach((o) => { if (o.page === cur && (o.type === "cover" || o.type === "redact" || o.type === "swap") && (!o.color || o.color === "auto")) o.color = sampleBox(o); });
+  function setBox(c, fromHex) {
+    bcolor = c; const o = get(sel);
+    if (o && (o.type === "cover" || o.type === "redact")) { snap(); o.color = c === "auto" ? sampleBox(o) : c; }
+    if (!fromHex) $("#bhex").value = c === "auto" ? "" : c;
+    syncCtl(); drawOv();
+  }
+  function pickAt(x, y) {
+    picking = false; $("#bpick").setAttribute("aria-pressed", "false"); ov.style.cursor = "";
+    const k = cv.width / view.w; setBox(modeColor(cv.getContext("2d"), [[x * k - 2, y * k - 2, 5, 5]])); say("Cor pega: " + bcolor + ".");
+  }
+
+  // ---- trechos de texto do PDF (para trocar) ----
+  async function ensureRuns(k) {
+    if (runs[k]) return runs[k];
+    const pjs = await pdfd.getPage(k + 1), base = pjs.getViewport({ scale: 1 }), tc = await pjs.getTextContent(), U = (await pdfJs()).Util, raw = [];
+    for (const it of tc.items) {
+      if (!it.str || !it.str.trim()) continue;
+      const t = U.transform(base.transform, it.transform), fs = Math.hypot(t[2], t[3]), w = it.width * base.scale;
+      if (!(fs > 2) || !(w > 0) || Math.abs(Math.atan2(t[1], t[0])) > 0.02) continue;
+      raw.push({ str: it.str, x: t[4], by: t[5], w, fs, fn: it.fontName });
+    }
+    const out = [];
+    for (const r of raw) {
+      const a = out[out.length - 1], gap = a ? r.x - (a.x + a.w) : 0;
+      if (a && a.fn === r.fn && Math.abs(a.by - r.by) < 0.2 * a.fs && Math.abs(a.fs - r.fs) < 0.1 * a.fs && gap > -0.15 * a.fs && gap < 0.6 * a.fs) {
+        a.str += (gap > 0.12 * a.fs && !/\s$/.test(a.str) && !/^\s/.test(r.str) ? " " : "") + r.str; a.w = r.x + r.w - a.x;
+      } else out.push({ ...r });
+    }
+    out.forEach((r) => { r.str = r.str.trim(); r.page = k; });
+    return (runs[k] = out.filter((r) => r.str));
+  }
+  async function boldOf(k, fn) {
+    const key = k + "|" + fn; if (key in bolds) return bolds[key];
+    try { const pjs = await pdfd.getPage(k + 1); await pjs.getOperatorList(); const f = pjs.commonObjs.get(fn); bolds[key] = /bold|black|heavy|semibold|demi/i.test((f && f.name) || ""); } catch (e) { bolds[key] = false; }
+    return bolds[key];
+  }
+  const swapped = (r) => items.some((o) => o.type === "swap" && o.page === r.page && Math.abs(o.bx - r.x) < 0.5 && Math.abs(o.by - r.by) < 0.5);
+  const runBox = (r) => ({ x: r.x - 1, y: r.by - r.fs * 0.82, w: r.w + 2, h: r.fs * 1.06 });
+  function runAt(x, y) {
+    let best = null, ba = 1e12;
+    for (const r of runs[cur] || []) {
+      if (swapped(r)) continue; const b = runBox(r);
+      if (x >= b.x - 3 && x <= b.x + b.w + 3 && y >= b.y - 3 && y <= b.y + b.h + 3 && b.w * b.h < ba) { best = r; ba = b.w * b.h; }
+    }
+    return best;
+  }
+  const finder = (all) => { const f = $("#fnd").value; return f ? new RegExp(f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), all ? "gi" : "i") : null; };
+  const frOpen = () => $("#fr").open && !!$("#fnd").value;
+  function runEls() {
+    if (tool !== "swap" || !runs[cur]) return [];
+    const re = frOpen() ? finder(true) : null;
+    return runs[cur].filter((r) => !swapped(r)).map((r) => {
+      const b = runBox(r), el = document.createElement("div"), px = (v) => v * scale + "px";
+      el.className = "run" + (re && (re.lastIndex = 0, re.test(r.str)) ? " hit" : "") + (r === swSel ? " pick" : "");
+      el.style.left = px(b.x); el.style.top = px(b.y); el.style.width = px(b.w); el.style.height = px(b.h); return el;
+    });
+  }
+  function closeSw() { swSel = null; $("#swedit").hidden = true; }
+  function openRun(x, y) {
+    const r = runAt(x, y);
+    if (!r) { say("Toque em cima de um texto com borda tracejada."); drawOv(); return; }
+    say(""); swSel = r; $("#swold").textContent = r.str; $("#swedit").hidden = false; const i = $("#swnew"); i.value = r.str; drawOv(); i.focus(); i.select();
+  }
+  const swapItem = (r, text, bold) => ({ type: "swap", id: ++uid, page: r.page, ...runBox(r), bx: r.x, by: r.by, size: r.fs, text, old: r.str, fn: r.fn, bold, color: "auto" });
+  async function doSwap() {
+    const r = swSel; if (!r) return; const v = $("#swnew").value;
+    if (v === r.str) { closeSw(); drawOv(); say("O texto ficou igual."); return; }
+    const o = swapItem(r, v, await boldOf(r.page, r.fn)); snap(); items.push(o); o.color = sampleBox(o); closeSw(); typed = false; select(o.id); say("Trocado. Toque em Criar PDF quando terminar.");
+  }
+  let fhits = [];
+  async function findAll() {
+    const my = ++rtok2; const re = finder(true); fhits = [];
+    if (!re) { $("#fcount").textContent = ""; $("#fall").disabled = $("#fone").disabled = true; drawOv(); return; }
+    $("#fcount").textContent = "Procurando…";
+    for (let k = 0; k < n; k++) await ensureRuns(k);
+    if (my !== rtok2) return;
+    let total = 0; const pg = new Set();
+    for (let k = 0; k < n; k++) for (const r of runs[k]) { if (swapped(r)) continue; re.lastIndex = 0; const m = r.str.match(re); if (m) { fhits.push(r); total += m.length; pg.add(k); } }
+    $("#fcount").textContent = total ? total + (total === 1 ? " ocorrência em " : " ocorrências em ") + pg.size + (pg.size === 1 ? " página" : " páginas") : "Não achei esse texto. Só acho texto que está num mesmo trecho da página.";
+    $("#fall").disabled = $("#fone").disabled = !total; $("#fall").textContent = total > 1 ? "Trocar todas (" + total + ")" : "Trocar todas"; drawOv();
+  }
+  let rtok2 = 0, ft = 0;
+  async function replaceHits(first) {
+    const todo = first ? fhits.slice(0, 1) : fhits.slice(), rp = $("#rep").value; if (!todo.length) return;
+    snap(); let c = 0;
+    for (const r of todo) {
+      const re = finder(!first); re.lastIndex = 0; const nt = r.str.replace(re, () => rp);
+      items.push(swapItem(r, nt, await boldOf(r.page, r.fn))); c++;
+    }
+    resolveAuto(); say("Troquei " + c + (c === 1 ? " trecho." : " trechos.") + " Toque em Criar PDF quando terminar."); await findAll();
+  }
 
   async function showPage(k) {
     cur = k; const my = ++rtok; pno.textContent = "Página " + (k + 1) + " de " + n;
@@ -324,20 +449,28 @@ window.initPdfEdit = function () {
     const ctx = cv.getContext("2d"); ctx.fillStyle = "#F7F5EE"; ctx.fillRect(0, 0, cv.width, cv.height);
     drawOv();
     task = page.render({ canvasContext: ctx, viewport: v });
-    try { await task.promise; } catch (e) { /* cancelado por outra página */ }
+    try { await task.promise; } catch (e) { return; /* cancelado por outra página */ }
+    if (my !== rtok) return;
+    resolveAuto(); if (tool === "swap") await ensureRuns(k);
+    if (my === rtok) drawOv();
   }
   function mk(o) {
     const px = (v) => v * scale + "px"; let el;
     if (o.type === "text") { el = document.createElement("div"); el.className = "it tx"; el.textContent = o.text; el.style.fontSize = px(o.size); el.style.color = o.color; el.style.fontWeight = o.bold ? "700" : "400"; }
     else if (o.type === "img") { el = document.createElement("img"); el.className = "it"; el.src = o.url; el.alt = ""; el.draggable = false; }
-    else { el = document.createElement("div"); el.className = "it " + (o.type === "hl" ? "hl" : "bk"); if (o.type === "hl") el.style.background = o.color; }
+    else if (o.type === "swap") {
+      const bg = o.color && o.color[0] === "#" ? o.color : "#F7F5EE"; el = document.createElement("div"); el.className = "it sw"; el.style.background = bg;
+      const sp = document.createElement("span"); sp.textContent = o.text; sp.style.left = px(o.bx - o.x); sp.style.top = px(o.by - o.size * 0.85 - o.y);
+      sp.style.fontSize = px(o.size); sp.style.color = txtOn(bg); sp.style.fontWeight = o.bold ? "700" : "400"; el.append(sp);
+    } else { el = document.createElement("div"); el.className = "it " + (o.type === "hl" ? "hl" : "bk"); el.style.background = o.type === "hl" ? o.color : (o.color && o.color[0] === "#" ? o.color : "#121212"); }
     el.dataset.id = o.id; el.style.left = px(o.x); el.style.top = px(o.y);
     if (o.type !== "text") { el.style.width = px(o.w); el.style.height = px(o.h); }
+    if (o.type === "swap") el.style.height = px(o.h);
     if (o.id === sel) el.classList.add("sel");
     return el;
   }
   function drawOv() {
-    ov.replaceChildren(...items.filter((o) => o.page === cur).map(mk));
+    ov.replaceChildren(...items.filter((o) => o.page === cur).map(mk), ...runEls());
     selbar.hidden = sel === null; warn.hidden = !items.some((o) => o.type === "cover");
     ov.style.touchAction = tool === "hl" || tool === "redact" ? "none" : "pan-y";
   }
@@ -349,19 +482,23 @@ window.initPdfEdit = function () {
   }
   function syncCtl() {
     $("#bold").setAttribute("aria-pressed", String(bold)); $("#bold").className = "btn sm " + (bold ? "" : "sec");
-    document.querySelectorAll(".dots").forEach((d) => { const c = d.dataset.for === "text" ? tcolor : hcolor; d.querySelectorAll(".dotb").forEach((b) => b.classList.toggle("on", b.dataset.c === c)); });
+    document.querySelectorAll(".dots").forEach((d) => { const c = d.dataset.for === "text" ? tcolor : d.dataset.for === "box" ? bcolor : hcolor; d.querySelectorAll(".dotb").forEach((b) => b.classList.toggle("on", b.dataset.c.toUpperCase() === c.toUpperCase())); });
+    document.querySelectorAll("[data-b]").forEach((b) => { const on = b.dataset.b.toUpperCase() === bcolor.toUpperCase(); b.classList.toggle("sec", !on); b.setAttribute("aria-pressed", String(on)); });
+    $("#bsw").style.background = bcolor === "auto" ? "var(--soft)" : bcolor;
   }
   function add(o) { snap(); o.id = ++uid; o.page = cur; items.push(o); typed = false; select(o.id); }
   const pt = (e) => { const r = ov.getBoundingClientRect(); return [(e.clientX - r.left) / scale, (e.clientY - r.top) / scale]; };
 
   ov.addEventListener("pointerdown", (e) => {
     const t = e.target.closest("[data-id]"), [x, y] = pt(e);
+    if (picking) { pickAt(x, y); return; }
     if (t) {
       const o = get(+t.dataset.id); if (sel !== o.id) { typed = false; select(o.id); }
+      if (o.type === "swap") return;
       drag = { mode: "move", id: o.id, sx: x, sy: y, ox: o.x, oy: o.y, moved: false }; ov.setPointerCapture(e.pointerId); return;
     }
     if (tool === "hl" || tool === "redact") {
-      const box = document.createElement("div"); box.className = "it " + (tool === "hl" ? "hl" : "bk"); box.style.opacity = ".6"; if (tool === "hl") box.style.background = hcolor; ov.append(box);
+      const box = document.createElement("div"); box.className = "it " + (tool === "hl" ? "hl" : "bk"); box.style.opacity = ".6"; box.style.background = tool === "hl" ? hcolor : bcolor === "auto" ? "#8A8A8A" : bcolor; ov.append(box);
       drag = { mode: "rect", x0: x, y0: y, x1: x, y1: y, box }; ov.setPointerCapture(e.pointerId); return;
     }
     drag = { mode: "tap", x, y };
@@ -385,8 +522,10 @@ window.initPdfEdit = function () {
     if (d.mode === "rect") {
       d.box.remove(); const w = Math.abs(d.x1 - d.x0), h = Math.abs(d.y1 - d.y0);
       if (w * scale < 8 || h * scale < 6) return;
-      add({ type: tool === "hl" ? "hl" : rmode(), x: Math.min(d.x0, d.x1), y: Math.min(d.y0, d.y1), w, h, color: hcolor });
+      const g = { x: Math.min(d.x0, d.x1), y: Math.min(d.y0, d.y1), w, h };
+      add({ type: tool === "hl" ? "hl" : rmode(), ...g, color: tool === "hl" ? hcolor : boxColor(g) });
     } else if (d.mode === "tap") {
+      if (tool === "swap") { sel = null; closeSw(); openRun(d.x, d.y); return; }
       if (sel !== null) { sel = null; txt.value = ""; drawOv(); return; }
       if (tool === "text") {
         const v = txt.value.trim();
@@ -400,24 +539,41 @@ window.initPdfEdit = function () {
   $("#bold").addEventListener("click", () => { bold = !bold; const o = get(sel); if (o && o.type === "text") { snap(); o.bold = bold; drawOv(); } syncCtl(); });
   document.querySelectorAll(".dots").forEach((d) => d.addEventListener("click", (e) => {
     const b = e.target.closest(".dotb"); if (!b) return; const c = b.dataset.c, o = get(sel);
+    if (d.dataset.for === "box") { setBox(c.toUpperCase()); return; }
     if (d.dataset.for === "text") { tcolor = c; if (o && o.type === "text") { snap(); o.color = c; } } else { hcolor = c; if (o && o.type === "hl") { snap(); o.color = c; } }
     syncCtl(); drawOv();
   }));
-  document.querySelectorAll(".tools2 button").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll(".tools2 button").forEach((b) => b.addEventListener("click", async () => {
     tool = b.dataset.t; document.querySelectorAll(".tools2 button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
-    document.querySelectorAll(".pane").forEach((p) => { p.hidden = p.dataset.p !== tool; }); say(""); drawOv();
+    document.querySelectorAll(".pane").forEach((p) => { p.hidden = p.dataset.p !== tool; }); say(""); picking = false; $("#bpick").setAttribute("aria-pressed", "false"); ov.style.cursor = ""; closeSw(); drawOv();
+    if (tool === "swap" && pdfd) { await ensureRuns(cur); drawOv(); }
   }));
+  // cor do Cobrir e do Tarjar
+  document.querySelectorAll("[data-b]").forEach((b) => b.addEventListener("click", () => setBox(b.dataset.b === "auto" ? "auto" : b.dataset.b)));
+  $("#bhex").addEventListener("input", () => {
+    let v = $("#bhex").value.trim().replace(/^#/, ""); if (/^[0-9a-f]{3}$/i.test(v)) v = v.replace(/./g, "$&$&");
+    if (/^[0-9a-f]{6}$/i.test(v)) setBox("#" + v.toUpperCase(), true); else $("#bsw").style.background = "transparent";
+  });
+  $("#bpick").addEventListener("click", () => {
+    picking = !picking; $("#bpick").setAttribute("aria-pressed", String(picking)); ov.style.cursor = picking ? "crosshair" : "";
+    say(picking ? "Toque na página no ponto da cor que quer pegar." : "");
+  });
+  // trocar texto
+  $("#swok").addEventListener("click", doSwap); $("#swcancel").addEventListener("click", () => { closeSw(); drawOv(); });
+  $("#swnew").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); doSwap(); } });
+  $("#fr").addEventListener("toggle", findAll); $("#fnd").addEventListener("input", () => { clearTimeout(ft); ft = setTimeout(findAll, 250); });
+  $("#fall").addEventListener("click", () => replaceHits(false)); $("#fone").addEventListener("click", () => replaceHits(true));
   const scaleSel = (f) => {
     const o = get(sel); if (!o) return; snap();
-    if (o.type === "text") o.size = Math.max(6, Math.min(120, o.size * f));
+    if (o.type === "text" || o.type === "swap") o.size = Math.max(6, Math.min(120, o.size * f));
     else { const cx = o.x + o.w / 2, cy = o.y + o.h / 2; o.w *= f; o.h *= f; o.x = cx - o.w / 2; o.y = cy - o.h / 2; }
     drawOv();
   };
   $("#smaller").addEventListener("click", () => scaleSel(0.9)); $("#bigger").addEventListener("click", () => scaleSel(1.1));
   $("#remove").addEventListener("click", () => { snap(); items = items.filter((o) => o.id !== sel); sel = null; txt.value = ""; drawOv(); });
   $("#undo").addEventListener("click", () => { if (!hist.length) { say("Nada para desfazer."); return; } items = hist.pop(); if (!get(sel)) sel = null; say(""); drawOv(); });
-  $("#prev").addEventListener("click", () => { if (cur > 0) { sel = null; showPage(cur - 1); } });
-  $("#next").addEventListener("click", () => { if (cur < n - 1) { sel = null; showPage(cur + 1); } });
+  $("#prev").addEventListener("click", () => { if (cur > 0) { sel = null; closeSw(); showPage(cur - 1); } });
+  $("#next").addEventListener("click", () => { if (cur < n - 1) { sel = null; closeSw(); showPage(cur + 1); } });
   let rz = 0; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (pdfd && !ed.hidden) showPage(cur); }, 250); });
 
   // imagem
@@ -457,12 +613,13 @@ window.initPdfEdit = function () {
     try {
       const d = await openPdf(f); const lib = await pdfJs();
       pdfd = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise;
-      file = f; n = d.getPageCount(); items = []; hist = []; sel = null; cur = 0;
+      file = f; n = d.getPageCount(); items = []; hist = []; sel = null; cur = 0; runs = {}; closeSw(); fhits = [];
       info.textContent = f.name + " · " + n + " página" + (n === 1 ? "" : "s") + " · " + fmtSize(f.size);
       drop.hidden = true; ed.hidden = false; say(""); await showPage(0);
     } catch (e) { file = null; pdfd = null; ed.hidden = true; drop.hidden = false; say(e.message || "Não consegui abrir este PDF.", true); }
   });
 
+  syncCtl();
   // ---- criar o PDF ----
   const hex = (c, rgb) => rgb(parseInt(c.slice(1, 3), 16) / 255, parseInt(c.slice(3, 5), 16) / 255, parseInt(c.slice(5, 7), 16) / 255);
   async function build() {
@@ -471,7 +628,7 @@ window.initPdfEdit = function () {
     const fReg = await out.embedFont(StandardFonts.Helvetica), fBold = await out.embedFont(StandardFonts.HelveticaBold);
     const safe = (font, s) => Array.from(s).map((ch) => { try { font.encodeText(ch); return ch; } catch (e) { return "?"; } }).join("");
     for (let k = 0; k < n; k++) {
-      const mine = items.filter((o) => o.page === k), reds = mine.filter((o) => o.type === "redact");
+      const mine = items.filter((o) => o.page === k), reds = mine.filter((o) => o.type === "redact" || o.type === "swap");
       const pjs = await pdfd.getPage(k + 1), base = pjs.getViewport({ scale: 1 });
       let page, map, rot;
       if (!reds.length) {
@@ -482,7 +639,8 @@ window.initPdfEdit = function () {
         const c = document.createElement("canvas"); c.width = Math.round(v.width); c.height = Math.round(v.height);
         const ctx = c.getContext("2d"); ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, c.width, c.height);
         await pjs.render({ canvasContext: ctx, viewport: v }).promise;
-        ctx.fillStyle = "#000000"; reds.forEach((r) => ctx.fillRect(r.x * s, r.y * s, r.w * s, r.h * s));
+        reds.forEach((r) => { r.rc = r.color && r.color[0] === "#" ? r.color : modeColor(ctx, ring(s, r.x, r.y, r.w, r.h)); });
+        reds.forEach((r) => { ctx.fillStyle = r.rc; ctx.fillRect(r.x * s, r.y * s, r.w * s, r.h * s); });
         const jb = await canvasToBlob(c, "image/jpeg", 0.85), img = await out.embedJpg(new Uint8Array(await jb.arrayBuffer()));
         page = out.addPage([base.width, base.height]); page.drawImage(img, { x: 0, y: 0, width: base.width, height: base.height });
         rot = 0; map = (x, y) => [x, base.height - y];
@@ -518,6 +676,10 @@ window.initPdfEdit = function () {
       }
       for (const o of mine) {
         if (o.type === "redact") continue;
+        if (o.type === "swap") {
+          if (o.text.trim()) { const f = o.bold ? fBold : fReg, [x, y] = map(o.bx, o.by); page.drawText(safe(f, o.text), { x, y, size: o.size, font: f, color: hex(txtOn(o.rc), rgb) }); }
+          continue;
+        }
         if (o.type === "text") {
           const f = o.bold ? fBold : fReg, [x, y] = map(o.x, o.y + o.size * 0.85);
           page.drawText(safe(f, o.text), { x, y, size: o.size, font: f, color: hex(o.color, rgb), rotate: degrees(rot) });
@@ -526,7 +688,7 @@ window.initPdfEdit = function () {
           page.drawImage(im, { x, y, width: o.w, height: o.h, rotate: degrees(rot) });
         } else {
           const [x, y] = map(o.x, o.y + o.h);
-          page.drawRectangle({ x, y, width: o.w, height: o.h, color: o.type === "hl" ? hex(o.color, rgb) : rgb(0.07, 0.07, 0.07), opacity: o.type === "hl" ? 0.45 : 1, rotate: degrees(rot) });
+          page.drawRectangle({ x, y, width: o.w, height: o.h, color: o.type === "hl" ? hex(o.color, rgb) : o.color && o.color[0] === "#" ? hex(o.color, rgb) : rgb(0.07, 0.07, 0.07), opacity: o.type === "hl" ? 0.45 : 1, rotate: degrees(rot) });
         }
       }
     }
@@ -534,7 +696,7 @@ window.initPdfEdit = function () {
   }
   go.addEventListener("click", async () => {
     if (!items.length) { say("Faça alguma alteração antes de criar o PDF.", true); return; }
-    go.disabled = true; res.replaceChildren(); say(items.some((o) => o.type === "redact") ? "Criando… tarjar de verdade leva alguns segundos." : "Criando…");
+    go.disabled = true; res.replaceChildren(); say(items.some((o) => o.type === "redact" || o.type === "swap") ? "Criando… trocar ou tarjar de verdade leva alguns segundos." : "Criando…");
     try {
       const blob = await build(), name = baseName(file.name) + "-editado.pdf";
       const b = document.createElement("button"); b.className = "btn"; b.textContent = "Baixar"; b.onclick = () => download(blob, name);
